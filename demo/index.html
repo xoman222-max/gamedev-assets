@@ -180,6 +180,47 @@
     .btn-talk { background: rgba(198, 142, 34, 0.9); border-color: #fff2a8; }
     .btn-pot { background: rgba(54, 152, 98, 0.88); border-color: #8cf2be; }
 
+    /* High-DPI Character Portrait Overlays */
+    .portrait-frame {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #1f1930;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      z-index: 4;
+    }
+    .portrait-frame.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .portrait-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+    #portrait-dialog {
+      left: 3%;
+      bottom: 31%;
+      width: 24%;
+      max-width: 168px;
+      aspect-ratio: 3 / 4;
+    }
+    #portrait-title {
+      right: 4%;
+      bottom: 5%;
+      width: 27%;
+      max-width: 196px;
+      aspect-ratio: 3 / 4;
+      border-color: rgba(248, 204, 68, 0.85);
+    }
+
     .kbd-hint {
       font-size: 11px;
       color: var(--muted);
@@ -214,6 +255,12 @@
 
     <div class="stage-wrap">
       <canvas id="game" width="320" height="240"></canvas>
+      <div id="portrait-title" class="portrait-frame">
+        <img id="portrait-title-img" alt="Hero Portrait" />
+      </div>
+      <div id="portrait-dialog" class="portrait-frame">
+        <img id="portrait-dialog-img" alt="Character Portrait" />
+      </div>
     </div>
 
     <div class="touch-deck" aria-label="虛擬控制器">
@@ -259,6 +306,24 @@
       const questEl = document.getElementById("quest-pill");
       const muteBtn = document.getElementById("btn-mute");
       const resetBtn = document.getElementById("btn-reset");
+      const portraitTitleEl = document.getElementById("portrait-title");
+      const portraitTitleImg = document.getElementById("portrait-title-img");
+      const portraitDialogEl = document.getElementById("portrait-dialog");
+      const portraitDialogImg = document.getElementById("portrait-dialog-img");
+      const portraitUrls = {};
+
+      function syncPortraits() {
+        portraitTitleEl.classList.toggle("show", game.mode === "title" && Boolean(portraitUrls.hero));
+        const pKey = game.dialog && game.dialog.portrait;
+        if (pKey && portraitUrls[pKey] && game.mode === "playing") {
+          if (portraitDialogImg.getAttribute("src") !== portraitUrls[pKey]) {
+            portraitDialogImg.src = portraitUrls[pKey];
+          }
+          portraitDialogEl.classList.add("show");
+        } else {
+          portraitDialogEl.classList.remove("show");
+        }
+      }
 
       // Input state (keyboard + touch unified)
       const keys = new Set();
@@ -556,6 +621,11 @@
           lungeCooldown: 2.8,
         });
         showBanner("⚠ 史萊姆王 現身！", 2.0);
+        game.dialog = {
+          speaker: "史萊姆王 SLIME KING",
+          portrait: "slime_king",
+          text: "竟敢喚醒本王！這座地城是屬於史萊姆的！",
+        };
         updateQuestUI();
       }
 
@@ -621,11 +691,12 @@
         for (const npc of game.npcs) {
           if (Math.hypot(cx - (npc.x + 8), cy - (npc.y + 8)) < 18) {
             if (npc.sprite === "npc_elder") {
-              game.dialog = { speaker: "村莊長老", text: "勇者啊，北邊洞穴出現了史萊姆王！先拿到鑰匙再去祭壇討伐它吧！" };
+              game.dialog = { speaker: "村莊長老", portrait: "elder", text: "勇者啊，北邊洞穴出現了史萊姆王！先拿到鑰匙再去祭壇討伐它吧！" };
             } else {
               if (p.coins >= 15) {
                 game.dialog = {
                   speaker: "旅行商人",
+                  portrait: "merchant",
                   text: "花 15 金幣購買一瓶生命藥水嗎？（再按互動購買）",
                   onClose: () => {
                     p.coins -= 15;
@@ -635,7 +706,7 @@
                   },
                 };
               } else {
-                game.dialog = { speaker: "旅行商人", text: "生命藥水每瓶 15 金幣。擊敗怪物或打破陶罐可以收集金幣！" };
+                game.dialog = { speaker: "旅行商人", portrait: "merchant", text: "生命藥水每瓶 15 金幣。擊敗怪物或打破陶罐可以收集金幣！" };
               }
             }
             playSfx("ui_select");
@@ -653,16 +724,16 @@
               if (prop.loot === "potion_hp") {
                 p.potions += 1;
                 addFloater("+1 藥水", prop.x + 8, prop.y - 4, "#8cf2be");
-                game.dialog = { speaker: "寶箱", text: "獲得了 生命藥水！按 Q 或右下藥水鍵隨時回復！" };
+                game.dialog = { speaker: "勇者", portrait: "hero", text: "獲得了 生命藥水！按 Q 或右下藥水鍵隨時回復！" };
               } else if (prop.loot === "key") {
                 p.keys += 1;
                 addFloater("黃金鑰匙！", prop.x + 8, prop.y - 4, "#f8cc44");
-                game.dialog = { speaker: "寶箱", text: "獲得了 黃金鑰匙！現在踏上中央發光的符文祭壇吧！" };
+                game.dialog = { speaker: "勇者", portrait: "hero", text: "獲得了 黃金鑰匙！現在踏上中央發光的符文祭壇吧！" };
                 updateQuestUI();
               } else if (prop.loot === "ruby") {
                 p.coins += 25;
                 addFloater("+25G", prop.x + 8, prop.y - 4, "#f8cc44");
-                game.dialog = { speaker: "寶箱", text: "獲得了 紅寶石（價值 25 金幣）！" };
+                game.dialog = { speaker: "勇者", portrait: "hero", text: "獲得了 紅寶石（價值 25 金幣）！" };
               }
               return;
             }
@@ -1305,6 +1376,7 @@
         last = now;
         update(dt);
         render();
+        syncPortraits();
         requestAnimationFrame(loop);
       }
 
@@ -1313,6 +1385,15 @@
           manifest = await loadJson("manifest.json");
           mapsData.overworld = await loadJson(manifest.sample_maps.overworld);
           mapsData.dungeon = await loadJson(manifest.sample_maps.dungeon);
+
+          if (manifest.portraits) {
+            for (const [k, v] of Object.entries(manifest.portraits)) {
+              portraitUrls[k] = INLINE_DATA && INLINE_DATA.images[v.path]
+                ? INLINE_DATA.images[v.path]
+                : BASE + v.path;
+            }
+            if (portraitUrls.hero) portraitTitleImg.src = portraitUrls.hero;
+          }
 
           const imgEntries = [
             ["bg_title", manifest.backgrounds.title_fantasy.path],

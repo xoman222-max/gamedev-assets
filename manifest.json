@@ -228,6 +228,12 @@
   "backgrounds": {
     "title_fantasy": { "path": "2d/backgrounds/bg_title_fantasy.png", "size": [320, 180], "aspect": "16:9" }
   },
+  "portraits": {
+    "hero": { "path": "2d/portraits/portrait_hero.png", "size": [480, 640], "aspect": "3:4", "role": "player" },
+    "elder": { "path": "2d/portraits/portrait_elder.png", "size": [480, 640], "aspect": "3:4", "role": "npc_elder" },
+    "merchant": { "path": "2d/portraits/portrait_merchant.png", "size": [480, 640], "aspect": "3:4", "role": "npc_merchant" },
+    "slime_king": { "path": "2d/portraits/portrait_slime_king.png", "size": [480, 640], "aspect": "3:4", "role": "boss" }
+  },
   "ui": {
     "items_atlas": {
       "path": "ui/icons/ui_items_16x16.png",
