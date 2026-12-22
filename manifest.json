@@ -1,0 +1,279 @@
+{
+  "pack_name": "pixel-rpg-starter",
+  "version": "1.0.0",
+  "genre": "2d-topdown-fantasy-rpg",
+  "style": "16x16-retro-pixel-art",
+  "base_tile_size": 16,
+  "recommended_render_scale": 3,
+  "recommended_rendering": {
+    "image_smoothing": false,
+    "css": "image-rendering: pixelated; image-rendering: crisp-edges;",
+    "logical_resolution": [320, 240]
+  },
+  "palette": {
+    "outline": "#1c161e",
+    "white": "#f8f5ec",
+    "grass_light": "#8acc58",
+    "grass_mid": "#62a848",
+    "grass_dark": "#407e38",
+    "dirt_light": "#daac72",
+    "dirt_mid": "#b68250",
+    "dirt_dark": "#865834",
+    "water_foam": "#98def4",
+    "water_mid": "#4ca8da",
+    "water_deep": "#2c70b2",
+    "red_bright": "#de443e",
+    "gold_bright": "#f8cc44",
+    "gold_dark": "#d08e26",
+    "stone_light": "#7c7888",
+    "stone_mid": "#5c5868",
+    "stone_dark": "#3e3a4a",
+    "ui_panel_bg": "#201a2e"
+  },
+  "tilesets": {
+    "overworld": {
+      "path": "2d/tilesets/ts_overworld_16x16.png",
+      "tile_size": [16, 16],
+      "cols": 8,
+      "rows": 4,
+      "size": [128, 64],
+      "tiles": {
+        "grass_plain": { "col": 0, "row": 0, "solid": false },
+        "grass_tufts": { "col": 1, "row": 0, "solid": false },
+        "grass_flowers_red": { "col": 2, "row": 0, "solid": false },
+        "grass_flowers_blue": { "col": 3, "row": 0, "solid": false },
+        "dirt_plain": { "col": 4, "row": 0, "solid": false },
+        "dirt_pebbles": { "col": 5, "row": 0, "solid": false },
+        "cobblestone": { "col": 6, "row": 0, "solid": false },
+        "sand": { "col": 7, "row": 0, "solid": false },
+        "dirt_edge_top": { "col": 0, "row": 1, "solid": false },
+        "dirt_edge_bottom": { "col": 1, "row": 1, "solid": false },
+        "dirt_edge_left": { "col": 2, "row": 1, "solid": false },
+        "dirt_edge_right": { "col": 3, "row": 1, "solid": false },
+        "bridge_horizontal": { "col": 4, "row": 1, "solid": false },
+        "bridge_vertical": { "col": 5, "row": 1, "solid": false },
+        "fence_horizontal": { "col": 6, "row": 1, "solid": true },
+        "farm_soil": { "col": 7, "row": 1, "solid": false },
+        "water_0": { "col": 0, "row": 2, "solid": true, "anim_group": "water" },
+        "water_1": { "col": 1, "row": 2, "solid": true, "anim_group": "water" },
+        "water_2": { "col": 2, "row": 2, "solid": true, "anim_group": "water" },
+        "water_deep": { "col": 3, "row": 2, "solid": true },
+        "water_shore_top": { "col": 4, "row": 2, "solid": true },
+        "water_shore_bottom": { "col": 5, "row": 2, "solid": true },
+        "water_shore_left": { "col": 6, "row": 2, "solid": true },
+        "water_shore_right": { "col": 7, "row": 2, "solid": true },
+        "grass_dark": { "col": 0, "row": 3, "solid": false },
+        "cliff_top": { "col": 1, "row": 3, "solid": true },
+        "cliff_face": { "col": 2, "row": 3, "solid": true },
+        "cave_entrance": { "col": 3, "row": 3, "solid": false, "portal": true },
+        "wood_floor": { "col": 4, "row": 3, "solid": false },
+        "stone_wall": { "col": 5, "row": 3, "solid": true },
+        "carpet_red": { "col": 6, "row": 3, "solid": false },
+        "stepping_stone": { "col": 7, "row": 3, "solid": false }
+      },
+      "animations": {
+        "water": { "frames": [[0, 2], [1, 2], [2, 2]], "fps": 3 }
+      }
+    },
+    "dungeon": {
+      "path": "2d/tilesets/ts_dungeon_16x16.png",
+      "tile_size": [16, 16],
+      "cols": 8,
+      "rows": 4,
+      "size": [128, 64],
+      "tiles": {
+        "floor_clean": { "col": 0, "row": 0, "solid": false },
+        "floor_cracked": { "col": 1, "row": 0, "solid": false },
+        "floor_mossy": { "col": 2, "row": 0, "solid": false },
+        "floor_ornate": { "col": 3, "row": 0, "solid": false },
+        "pressure_plate": { "col": 4, "row": 0, "solid": false, "interactive": true },
+        "stairs_down": { "col": 5, "row": 0, "solid": false, "portal": true },
+        "stairs_up": { "col": 6, "row": 0, "solid": false, "portal": true },
+        "pit": { "col": 7, "row": 0, "solid": true, "hazard": true },
+        "wall_top": { "col": 0, "row": 1, "solid": true },
+        "wall_brick": { "col": 1, "row": 1, "solid": true },
+        "wall_torch": { "col": 2, "row": 1, "solid": true },
+        "door_locked": { "col": 3, "row": 1, "solid": true, "interactive": true },
+        "door_open": { "col": 4, "row": 1, "solid": false, "portal": true },
+        "pillar": { "col": 5, "row": 1, "solid": true },
+        "iron_gate": { "col": 6, "row": 1, "solid": true },
+        "carpet_royal": { "col": 7, "row": 1, "solid": false },
+        "lava_0": { "col": 0, "row": 2, "solid": true, "hazard": true, "anim_group": "lava" },
+        "lava_1": { "col": 1, "row": 2, "solid": true, "hazard": true, "anim_group": "lava" },
+        "spike_down": { "col": 2, "row": 2, "solid": false },
+        "spike_up": { "col": 3, "row": 2, "solid": false, "hazard": true },
+        "wall_secret_cracked": { "col": 4, "row": 2, "solid": true, "destructible": true },
+        "bookshelf": { "col": 5, "row": 2, "solid": true },
+        "rune_altar": { "col": 6, "row": 2, "solid": false, "interactive": true },
+        "void_shadow": { "col": 7, "row": 2, "solid": true },
+        "corner_tl": { "col": 0, "row": 3, "solid": true },
+        "corner_tr": { "col": 1, "row": 3, "solid": true },
+        "corner_bl": { "col": 2, "row": 3, "solid": true },
+        "corner_br": { "col": 3, "row": 3, "solid": true }
+      },
+      "animations": {
+        "lava": { "frames": [[0, 2], [1, 2]], "fps": 3 }
+      }
+    },
+    "props": {
+      "path": "2d/tilesets/ts_props_16x16.png",
+      "tile_size": [16, 16],
+      "cols": 8,
+      "rows": 2,
+      "size": [128, 32],
+      "transparent": true,
+      "tiles": {
+        "bush": { "col": 0, "row": 0, "solid": true, "destructible": true },
+        "rock": { "col": 1, "row": 0, "solid": true },
+        "sign": { "col": 2, "row": 0, "solid": true, "interactive": true },
+        "barrel": { "col": 3, "row": 0, "solid": true, "destructible": true },
+        "crate": { "col": 4, "row": 0, "solid": true, "destructible": true },
+        "chest_closed": { "col": 5, "row": 0, "solid": true, "interactive": true },
+        "chest_open": { "col": 6, "row": 0, "solid": true },
+        "pot": { "col": 7, "row": 0, "solid": true, "destructible": true },
+        "campfire_0": { "col": 0, "row": 1, "solid": true, "anim_group": "campfire" },
+        "campfire_1": { "col": 1, "row": 1, "solid": true, "anim_group": "campfire" },
+        "well": { "col": 2, "row": 1, "solid": true },
+        "gravestone": { "col": 3, "row": 1, "solid": true },
+        "mushroom": { "col": 4, "row": 1, "solid": false },
+        "crystal": { "col": 5, "row": 1, "solid": true },
+        "torch_0": { "col": 6, "row": 1, "solid": true, "anim_group": "torch" },
+        "torch_1": { "col": 7, "row": 1, "solid": true, "anim_group": "torch" }
+      }
+    }
+  },
+  "sprites": {
+    "hero": {
+      "path": "2d/sprites/spr_hero_sheet.png",
+      "frame_size": [16, 16],
+      "cols": 4,
+      "rows": 4,
+      "animations": {
+        "walk_down": { "row": 0, "frames": [0, 1, 2, 3], "fps": 8, "loop": true },
+        "walk_up": { "row": 1, "frames": [0, 1, 2, 3], "fps": 8, "loop": true },
+        "walk_left": { "row": 2, "frames": [0, 1, 2, 3], "fps": 8, "loop": true },
+        "walk_right": { "row": 3, "frames": [0, 1, 2, 3], "fps": 8, "loop": true },
+        "idle_down": { "row": 0, "frames": [0], "fps": 1, "loop": true }
+      }
+    },
+    "hero_attack": {
+      "path": "2d/sprites/spr_hero_attack_sheet.png",
+      "frame_size": [16, 16],
+      "cols": 4,
+      "rows": 2,
+      "animations": {
+        "attack_down": { "frames": [[0, 0], [0, 1]], "fps": 12, "loop": false },
+        "attack_up": { "frames": [[1, 0], [1, 1]], "fps": 12, "loop": false },
+        "attack_left": { "frames": [[2, 0], [2, 1]], "fps": 12, "loop": false },
+        "attack_right": { "frames": [[3, 0], [3, 1]], "fps": 12, "loop": false }
+      }
+    },
+    "slime": {
+      "path": "2d/sprites/spr_slime_sheet.png",
+      "frame_size": [16, 16],
+      "cols": 4,
+      "rows": 1,
+      "animations": { "idle": { "row": 0, "frames": [0, 1, 2, 3], "fps": 6, "loop": true } },
+      "suggested_stats": { "hp": 3, "damage": 1, "speed": 26, "xp": 10 }
+    },
+    "skeleton": {
+      "path": "2d/sprites/spr_skeleton_sheet.png",
+      "frame_size": [16, 16],
+      "cols": 4,
+      "rows": 1,
+      "animations": { "walk": { "row": 0, "frames": [0, 1, 2, 3], "fps": 7, "loop": true } },
+      "suggested_stats": { "hp": 5, "damage": 1, "speed": 36, "xp": 25 }
+    },
+    "bat": {
+      "path": "2d/sprites/spr_bat_sheet.png",
+      "frame_size": [16, 16],
+      "cols": 4,
+      "rows": 1,
+      "animations": { "fly": { "row": 0, "frames": [0, 1, 2, 3], "fps": 10, "loop": true } },
+      "suggested_stats": { "hp": 2, "damage": 1, "speed": 48, "xp": 15 }
+    },
+    "goblin": {
+      "path": "2d/sprites/spr_goblin_sheet.png",
+      "frame_size": [16, 16],
+      "cols": 4,
+      "rows": 1,
+      "animations": { "walk": { "row": 0, "frames": [0, 1, 2, 3], "fps": 7, "loop": true } },
+      "suggested_stats": { "hp": 4, "damage": 1, "speed": 40, "xp": 20 }
+    },
+    "npc_elder": {
+      "path": "2d/sprites/spr_npc_elder_sheet.png",
+      "frame_size": [16, 16],
+      "cols": 2,
+      "rows": 1,
+      "animations": { "idle": { "row": 0, "frames": [0, 1], "fps": 2, "loop": true } }
+    },
+    "npc_merchant": {
+      "path": "2d/sprites/spr_npc_merchant_sheet.png",
+      "frame_size": [16, 16],
+      "cols": 2,
+      "rows": 1,
+      "animations": { "idle": { "row": 0, "frames": [0, 1], "fps": 2, "loop": true } }
+    },
+    "tree_oak": { "path": "2d/sprites/spr_tree_oak_32x32.png", "size": [32, 32], "anchor": [0.5, 0.9] },
+    "tree_pine": { "path": "2d/sprites/spr_tree_pine_32x32.png", "size": [32, 32], "anchor": [0.5, 0.9] },
+    "house_cottage": { "path": "2d/sprites/spr_house_48x48.png", "size": [48, 48], "anchor": [0.5, 0.92] }
+  },
+  "vfx": {
+    "sword_slash": { "path": "2d/vfx/vfx_sword_slash.png", "frame_size": [16, 16], "frames": 4, "fps": 16, "loop": false },
+    "hit_spark": { "path": "2d/vfx/vfx_hit_spark.png", "frame_size": [16, 16], "frames": 4, "fps": 16, "loop": false },
+    "explosion": { "path": "2d/vfx/vfx_explosion.png", "frame_size": [16, 16], "frames": 5, "fps": 14, "loop": false },
+    "heal_sparkles": { "path": "2d/vfx/vfx_heal_sparkles.png", "frame_size": [16, 16], "frames": 4, "fps": 8, "loop": false },
+    "coin_spin": { "path": "2d/vfx/vfx_coin_spin.png", "frame_size": [16, 16], "frames": 4, "fps": 8, "loop": true }
+  },
+  "backgrounds": {
+    "title_fantasy": { "path": "2d/backgrounds/bg_title_fantasy.png", "size": [320, 180], "aspect": "16:9" }
+  },
+  "ui": {
+    "items_atlas": {
+      "path": "ui/icons/ui_items_16x16.png",
+      "frame_size": [16, 16],
+      "cols": 8,
+      "rows": 2,
+      "icons": {
+        "sword": [0, 0], "shield": [1, 0], "bow": [2, 0], "potion_hp": [3, 0],
+        "potion_mp": [4, 0], "coin": [5, 0], "key": [6, 0], "ruby": [7, 0],
+        "emerald": [0, 1], "bread": [1, 1], "apple": [2, 1], "staff": [3, 1],
+        "ring": [4, 1], "scroll": [5, 1], "bomb": [6, 1], "heart": [7, 1]
+      }
+    },
+    "hearts": { "path": "ui/hud/ui_hearts.png", "frame_size": [16, 16], "frames": ["full", "half", "empty"] },
+    "mana": { "path": "ui/hud/ui_mana.png", "frame_size": [16, 16], "frames": ["full", "half", "empty"] },
+    "panel_9slice": { "path": "ui/hud/ui_panel_9slice.png", "size": [48, 48], "slice_margins": [16, 16, 16, 16] },
+    "button_normal": { "path": "ui/hud/ui_button_9slice.png", "size": [48, 48], "slice_margins": [12, 12, 12, 12] },
+    "button_pressed": { "path": "ui/hud/ui_button_pressed_9slice.png", "size": [48, 48], "slice_margins": [12, 12, 12, 12] },
+    "cursor": { "path": "ui/hud/ui_cursor.png", "size": [16, 16] }
+  },
+  "audio": {
+    "format": { "codec": "PCM WAV", "sample_rate": 22050, "channels": 1, "bit_depth": 16 },
+    "sfx": {
+      "sword_swing": { "path": "audio/sfx/sfx_sword_swing.wav", "trigger": "player attack" },
+      "hit_enemy": { "path": "audio/sfx/sfx_hit_enemy.wav", "trigger": "enemy damaged" },
+      "hit_player": { "path": "audio/sfx/sfx_hit_player.wav", "trigger": "player damaged" },
+      "coin_pickup": { "path": "audio/sfx/sfx_coin_pickup.wav", "trigger": "pickup coin or gem" },
+      "potion_heal": { "path": "audio/sfx/sfx_potion_heal.wav", "trigger": "use healing item" },
+      "chest_open": { "path": "audio/sfx/sfx_chest_open.wav", "trigger": "open treasure chest" },
+      "door_open": { "path": "audio/sfx/sfx_door_open.wav", "trigger": "unlock door or enter cave" },
+      "footstep_grass": { "path": "audio/sfx/sfx_footstep_grass.wav", "trigger": "player step" },
+      "ui_select": { "path": "audio/sfx/sfx_ui_select.wav", "trigger": "menu cursor move" },
+      "ui_confirm": { "path": "audio/sfx/sfx_ui_confirm.wav", "trigger": "menu confirm" },
+      "enemy_defeat": { "path": "audio/sfx/sfx_enemy_defeat.wav", "trigger": "enemy hp <= 0" },
+      "level_up": { "path": "audio/sfx/sfx_level_up.wav", "trigger": "player level up" }
+    },
+    "bgm": {
+      "village": { "path": "audio/bgm/bgm_village_loop.wav", "loop": true, "scene": "overworld" },
+      "dungeon": { "path": "audio/bgm/bgm_dungeon_loop.wav", "loop": true, "scene": "dungeon" },
+      "battle": { "path": "audio/bgm/bgm_battle_loop.wav", "loop": true, "scene": "boss_or_combat" }
+    }
+  },
+  "sample_maps": {
+    "overworld": "docs/maps/overworld_sample.json",
+    "dungeon": "docs/maps/dungeon_sample.json"
+  },
+  "preview": "docs/asset_preview.png",
+  "ai_build_guide": "docs/AI_BUILD_GUIDE.md"
+}

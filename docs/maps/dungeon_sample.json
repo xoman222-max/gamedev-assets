@@ -1,0 +1,59 @@
+{
+  "name": "ancient_dungeon_f1",
+  "tileset": "dungeon",
+  "width": 20,
+  "height": 15,
+  "tile_size": 16,
+  "bgm": "dungeon",
+  "legend": {
+    "#": "wall_brick",
+    "t": "wall_torch",
+    ".": "floor_clean",
+    "x": "floor_cracked",
+    "m": "floor_mossy",
+    "o": "floor_ornate",
+    "P": "pillar",
+    "S": "stairs_up",
+    "D": "door_locked",
+    "L": "lava_0",
+    "^": "spike_down",
+    "R": "carpet_royal",
+    "A": "rune_altar"
+  },
+  "ground_ascii": [
+    "###t####tDDt####t###",
+    "#m..x..o.RR.o..x..m#",
+    "#..P...o.RR.o...P..#",
+    "#......o.AA.o......#",
+    "#...x....RR....x...#",
+    "t..LLL...RR...LLL..t",
+    "#..LLL..^..^..LLL..#",
+    "#...x..........x...#",
+    "#..P....oooo....P..#",
+    "#m..x...o..o...x..m#",
+    "#.......oooo.......#",
+    "#...x..........x...#",
+    "#m.......SS.......m#",
+    "#..x...m....m...x..#",
+    "####################"
+  ],
+  "spawns": {
+    "player": { "tile_x": 10, "tile_y": 11 },
+    "enemies": [
+      { "type": "bat", "tile_x": 5, "tile_y": 3 },
+      { "type": "skeleton", "tile_x": 14, "tile_y": 3 },
+      { "type": "goblin", "tile_x": 9, "tile_y": 8 },
+      { "type": "skeleton", "tile_x": 15, "tile_y": 10 }
+    ],
+    "props": [
+      { "prop": "chest_closed", "tile_x": 2, "tile_y": 2, "loot": "key" },
+      { "prop": "chest_closed", "tile_x": 17, "tile_y": 2, "loot": "ruby" },
+      { "prop": "pot", "tile_x": 1, "tile_y": 10 },
+      { "prop": "pot", "tile_x": 18, "tile_y": 10 }
+    ],
+    "portals": [
+      { "tile_x": 9, "tile_y": 12, "target_map": "overworld", "target_x": 10, "target_y": 1 },
+      { "tile_x": 10, "tile_y": 12, "target_map": "overworld", "target_x": 10, "target_y": 1 }
+    ]
+  }
+}

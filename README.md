@@ -2,6 +2,17 @@
 
 專門用於管理遊戲開發資產的私人 Repository，包含 2D、3D、UI、音效與可編輯原始檔。
 
+## 內建完整資產包：`pixel-rpg-starter`（AI 開箱即用）
+
+本 Repo 已內建一套完整的 **2D 俯視角復古像素風奇幻 RPG** 資產包，任何 AI 代理只要讀取 [`manifest.json`](manifest.json) 與 [`docs/AI_BUILD_GUIDE.md`](docs/AI_BUILD_GUIDE.md) 就能直接架起一款可玩的遊戲：
+
+![Pixel RPG Starter Pack Preview](docs/asset_preview.png)
+
+- **機器可讀索引**：[`manifest.json`](manifest.json)（精準尺寸、網格座標、碰撞屬性、動畫 FPS、音效觸發點、調色盤）
+- **AI 建置指南與範例 Prompt**：[`docs/AI_BUILD_GUIDE.md`](docs/AI_BUILD_GUIDE.md)
+- **範例可玩地圖**：[`docs/maps/overworld_sample.json`](docs/maps/overworld_sample.json)、[`docs/maps/dungeon_sample.json`](docs/maps/dungeon_sample.json)
+- **可重現生成腳本**：[`source/art/generate_assets.py`](source/art/generate_assets.py)、[`source/audio/generate_audio.py`](source/audio/generate_audio.py)
+
 ## 資料夾結構
 
 ```text

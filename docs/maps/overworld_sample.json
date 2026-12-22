@@ -1,0 +1,67 @@
+{
+  "name": "starter_village",
+  "tileset": "overworld",
+  "width": 20,
+  "height": 15,
+  "tile_size": 16,
+  "bgm": "village",
+  "legend": {
+    ".": "grass_plain",
+    ",": "grass_tufts",
+    "f": "grass_flowers_red",
+    "b": "grass_flowers_blue",
+    "d": "dirt_plain",
+    "c": "cobblestone",
+    "w": "water_0",
+    "B": "bridge_horizontal",
+    "R": "cliff_face",
+    "T": "cliff_top",
+    "C": "cave_entrance",
+    "F": "fence_horizontal",
+    "s": "stepping_stone"
+  },
+  "ground_ascii": [
+    "TTTTTTTTRRCCTTTTTTTT",
+    "..,..f..dddd..b..,..",
+    "..,.s...dddd....,...",
+    "........dddd..f.....",
+    "....ccccddddcccc....",
+    "....cdddccccdddc....",
+    "..f.cdddddddddd..b..",
+    "....cdddccccdddc....",
+    "wwwwwBBwwwwwwBBwwwww",
+    "wwwwwBBwwwwwwBBwwwww",
+    ".,...dd......dd...f.",
+    "..b..dd..ss..dd..,..",
+    ".....dd......dd.....",
+    "FF.FFddFFFFFFddFF.FF",
+    "..,..dd..f...dd..b.."
+  ],
+  "spawns": {
+    "player": { "tile_x": 9, "tile_y": 6 },
+    "npcs": [
+      { "sprite": "npc_elder", "tile_x": 7, "tile_y": 5, "dialog": "Welcome, hero! Enter the northern cave to clear the dungeon." },
+      { "sprite": "npc_merchant", "tile_x": 12, "tile_y": 5, "dialog": "Potions heal your hearts. Check the chest to the east!" }
+    ],
+    "enemies": [
+      { "type": "slime", "tile_x": 3, "tile_y": 11 },
+      { "type": "slime", "tile_x": 16, "tile_y": 11 },
+      { "type": "goblin", "tile_x": 15, "tile_y": 3 }
+    ],
+    "props": [
+      { "prop": "chest_closed", "tile_x": 17, "tile_y": 6, "loot": "potion_hp" },
+      { "prop": "sign", "tile_x": 8, "tile_y": 2, "text": "North: Ancient Dungeon" },
+      { "prop": "campfire_0", "tile_x": 9, "tile_y": 5 },
+      { "prop": "well", "tile_x": 5, "tile_y": 6 }
+    ],
+    "decorations": [
+      { "sprite": "house_cottage", "tile_x": 4, "tile_y": 3 },
+      { "sprite": "tree_oak", "tile_x": 1, "tile_y": 3 },
+      { "sprite": "tree_pine", "tile_x": 18, "tile_y": 3 },
+      { "sprite": "tree_oak", "tile_x": 18, "tile_y": 12 }
+    ],
+    "portals": [
+      { "tile_x": 10, "tile_y": 0, "target_map": "dungeon", "target_x": 10, "target_y": 12 }
+    ]
+  }
+}
