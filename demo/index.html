@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eldervale Quest — Pixel RPG Demo</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23201a2e'/><text x='2' y='13' font-size='12'>⚔</text></svg>" />
+  <style>
+    :root {
+      --bg: #120f1a;
+      --panel: #201a2e;
+      --gold: #f8cc44;
+      --gold-dark: #d08e26;
+      --text: #f8f5ec;
+      --muted: #b8b2c8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #221a35 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px;
+      user-select: none;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(960px, 100%);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title-badge {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    button.hud-btn {
+      background: #2d2342;
+      color: var(--text);
+      border: 2px solid var(--gold-dark);
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.hud-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .stage {
+      position: relative;
+      width: min(960px, 100%);
+      aspect-ratio: 4 / 3;
+      border: 4px solid #3c3252;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+      background: #000;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .help {
+      width: min(960px, 100%);
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+    .help kbd {
+      background: #271f38;
+      border: 1px solid #594b78;
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--gold);
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title-badge">⚔ ELDERVALE QUEST — pixel-rpg-starter demo</div>
+    <div class="controls-bar">
+      <span id="status-text">載入資產中...</span>
+      <button class="hud-btn" id="btn-mute">🔊 音效: 開</button>
+      <button class="hud-btn" id="btn-reset">↻ 重新開始</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" width="320" height="240"></canvas>
+  </div>
+
+  <div class="help">
+    移動：<kbd>WASD</kbd> / <kbd>↑↓←→</kbd> ｜
+    揮劍攻擊：<kbd>Space</kbd> / <kbd>Z</kbd> ｜
+    互動（NPC / 寶箱 / 告示牌）：<kbd>E</kbd> / <kbd>Enter</kbd> ｜
+    喝藥水：<kbd>Q</kbd> ｜
+    北邊洞穴可進入地城！
+  </div>
+
+  <script>
+    (() => {
+      // Optional inline bundle hook for standalone single-file preview builds.
+      // When served from the repo at demo/index.html, these remain undefined and fetch relative paths.
+      const INLINE_DATA = window.__RPG_INLINE_DATA__ || null;
+      const BASE = INLINE_DATA ? "" : "../";
+
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+
+      const W = 320, H = 240, TILE = 16;
+      const statusEl = document.getElementById("status-text");
+      const muteBtn = document.getElementById("btn-mute");
+      const resetBtn = document.getElementById("btn-reset");
+
+      // Input state
+      const keys = new Set();
+      const justPressed = new Set();
+      window.addEventListener("keydown", (e) => {
+        const k = e.key.toLowerCase();
+        if (["arrowup","arrowdown","arrowleft","arrowright"," ","enter"].includes(k)) {
+          e.preventDefault();
+        }
+        if (!keys.has(k)) justPressed.add(k);
+        keys.add(k);
+      });
+      window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+      canvas.addEventListener("mousedown", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const cx = ((e.clientX - rect.left) / rect.width) * W;
+        const cy = ((e.clientY - rect.top) / rect.height) * H;
+        if (game.mode === "title" || game.mode === "gameover") {
+          startGame();
+        } else if (game.dialog) {
+          game.dialog = null;
+          playSfx("ui_confirm");
+        } else if (cx >= 0 && cy >= 0) {
+          justPressed.add(" ");
+        }
+      });
+
+      // Audio system
+      const audioCache = {};
+      let currentBgm = null;
+      let currentBgmName = "";
+      let muted = false;
+
+      muteBtn.addEventListener("click", () => {
+        muted = !muted;
+        muteBtn.textContent = muted ? "🔇 音效: 關" : "🔊 音效: 開";
+        if (currentBgm) currentBgm.muted = muted;
+      });
+
+      resetBtn.addEventListener("click", () => startGame());
+
+      function loadImage(relPath) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error("Failed to load image: " + relPath));
+          img.src = INLINE_DATA && INLINE_DATA.images[relPath]
+            ? INLINE_DATA.images[relPath]
+            : BASE + relPath;
+        });
+      }
+
+      async function loadJson(relPath) {
+        if (INLINE_DATA && INLINE_DATA.json[relPath]) {
+          return structuredClone(INLINE_DATA.json[relPath]);
+        }
+        const res = await fetch(BASE + relPath);
+        if (!res.ok) throw new Error("Failed to load JSON: " + relPath);
+        return res.json();
+      }
+
+      function makeAudio(relPath, loop = false) {
+        const src = INLINE_DATA && INLINE_DATA.audio[relPath]
+          ? INLINE_DATA.audio[relPath]
+          : BASE + relPath;
+        const a = new Audio(src);
+        a.loop = loop;
+        a.volume = loop ? 0.35 : 0.55;
+        a.muted = muted;
+        return a;
+      }
+
+      function playSfx(name) {
+        if (muted || !audioCache["sfx_" + name]) return;
+        try {
+          const a = audioCache["sfx_" + name].cloneNode();
+          a.volume = 0.5;
+          a.muted = muted;
+          a.play().catch(() => {});
+        } catch {}
+      }
+
+      function playBgm(name) {
+        if (currentBgmName === name) return;
+        if (currentBgm) {
+          currentBgm.pause();
+          currentBgm.currentTime = 0;
+        }
+        currentBgmName = name;
+        const a = audioCache["bgm_" + name];
+        if (!a) return;
+        currentBgm = a;
+        a.muted = muted;
+        a.play().catch(() => {});
+      }
+
+      // Assets & Manifest
+      let manifest = null;
+      const mapsData = {};
+      const imgs = {};
+
+      // Game State
+      const game = {
+        mode: "loading", // loading | title | playing | gameover
+        time: 0,
+        mapName: "overworld",
+        map: null,
+        grid: [],
+        props: [],
+        npcs: [],
+        enemies: [],
+        drops: [],
+        vfx: [],
+        dialog: null,
+        portalCooldown: 0,
+        stepTimer: 0,
+        banner: null,
+        player: {
+          x: 144, y: 96, w: 12, h: 12,
+          dir: 0, // 0 down, 1 up, 2 left, 3 right
+          hp: 6, maxHp: 6,
+          mp: 4, maxMp: 4,
+          coins: 0, potions: 1, keys: 0, kills: 0, xp: 0, level: 1,
+          speed: 64,
+          attackTimer: 0, attackCooldown: 0,
+          invuln: 0,
+          walkFrame: 0,
+          walkTimer: 0,
+        },
+        chestOpened: new Set(),
+      };
+
+      const DIR_VECS = [
+        [0, 1],   // down
+        [0, -1],  // up
+        [-1, 0],  // left
+        [1, 0],   // right
+      ];
+
+      function draw9Slice(img, x, y, w, h, m) {
+        const sw = img.width, sh = img.height;
+        const cw = sw - m * 2, ch = sh - m * 2;
+        const dw = Math.max(0, w - m * 2), dh = Math.max(0, h - m * 2);
+        // Corners
+        ctx.drawImage(img, 0, 0, m, m, x, y, m, m);
+        ctx.drawImage(img, sw - m, 0, m, m, x + w - m, y, m, m);
+        ctx.drawImage(img, 0, sh - m, m, m, x, y + h - m, m, m);
+        ctx.drawImage(img, sw - m, sh - m, m, m, x + w - m, y + h - m, m, m);
+        // Edges
+        ctx.drawImage(img, m, 0, cw, m, x + m, y, dw, m);
+        ctx.drawImage(img, m, sh - m, cw, m, x + m, y + h - m, dw, m);
+        ctx.drawImage(img, 0, m, m, ch, x, y + m, m, dh);
+        ctx.drawImage(img, sw - m, m, m, ch, x + w - m, y + m, m, dh);
+        // Center
+        ctx.drawImage(img, m, m, cw, ch, x + m, y + m, dw, dh);
+      }
+
+      function showBanner(text, dur = 1.6) {
+        game.banner = { text, timer: dur };
+      }
+
+      function spawnVfx(name, x, y) {
+        const meta = manifest.vfx[name];
+        if (!meta) return;
+        game.vfx.push({
+          name, x, y,
+          frame: 0,
+          timer: 0,
+          frames: meta.frames,
+          fps: meta.fps,
+        });
+      }
+
+      function loadMap(name, spawnX = null, spawnY = null) {
+        const data = mapsData[name];
+        game.mapName = name;
+        game.map = data;
+        game.grid = data.ground_ascii.map((row) =>
+          [...row].map((ch) => data.legend[ch])
+        );
+        game.props = (data.spawns.props || []).map((p) => {
+          const id = `${name}:${p.tile_x}:${p.tile_y}`;
+          const isOpen = p.prop === "chest_closed" && game.chestOpened.has(id);
+          return {
+            ...p,
+            id,
+            prop: isOpen ? "chest_open" : p.prop,
+            x: p.tile_x * TILE,
+            y: p.tile_y * TILE,
+          };
+        });
+        game.npcs = (data.spawns.npcs || []).map((n) => ({
+          ...n,
+          x: n.tile_x * TILE,
+          y: n.tile_y * TILE,
+        }));
+        game.enemies = (data.spawns.enemies || []).map((e) => {
+          const stats = manifest.sprites[e.type].suggested_stats || { hp: 3, damage: 1, speed: 30, xp: 10 };
+          return {
+            type: e.type,
+            x: e.tile_x * TILE + 2,
+            y: e.tile_y * TILE + 2,
+            w: 12, h: 12,
+            hp: stats.hp,
+            maxHp: stats.hp,
+            damage: stats.damage,
+            speed: stats.speed,
+            xp: stats.xp,
+            homeX: e.tile_x * TILE + 2,
+            homeY: e.tile_y * TILE + 2,
+            hitFlash: 0,
+            vx: 0, vy: 0,
+            knockTimer: 0,
+            aiTimer: Math.random() * 1.5,
+            dirX: 0, dirY: 0,
+          };
+        });
+        game.drops = [];
+        game.vfx = [];
+        game.dialog = null;
+        game.portalCooldown = 0.6;
+
+        const px = spawnX !== null ? spawnX : data.spawns.player.tile_x;
+        const py = spawnY !== null ? spawnY : data.spawns.player.tile_y;
+        game.player.x = px * TILE + 2;
+        game.player.y = py * TILE + 2;
+
+        playBgm(data.bgm);
+        showBanner(name === "overworld" ? "STARTER VILLAGE" : "ANCIENT DUNGEON F1", 1.8);
+      }
+
+      function startGame() {
+        game.chestOpened.clear();
+        Object.assign(game.player, {
+          dir: 0, hp: 6, maxHp: 6, mp: 4, maxMp: 4,
+          coins: 0, potions: 1, keys: 0, kills: 0, xp: 0, level: 1,
+          attackTimer: 0, attackCooldown: 0, invuln: 0,
+          walkFrame: 0, walkTimer: 0,
+        });
+        game.mode = "playing";
+        loadMap("overworld");
+        playSfx("ui_confirm");
+      }
+
+      function isSolidAt(px, py) {
+        const tx = Math.floor(px / TILE);
+        const ty = Math.floor(py / TILE);
+        if (tx < 0 || ty < 0 || tx >= game.map.width || ty >= game.map.height) return true;
+        const tileName = game.grid[ty][tx];
+        const tsDef = manifest.tilesets[game.map.tileset].tiles[tileName];
+        if (tsDef && tsDef.solid) return true;
+        for (const p of game.props) {
+          const pDef = manifest.tilesets.props.tiles[p.prop];
+          if (pDef && pDef.solid && tx === p.tile_x && ty === p.tile_y) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function canMoveRect(x, y, w, h) {
+        return (
+          !isSolidAt(x, y) &&
+          !isSolidAt(x + w - 1, y) &&
+          !isSolidAt(x, y + h - 1) &&
+          !isSolidAt(x + w - 1, y + h - 1)
+        );
+      }
+
+      function tryInteract() {
+        const p = game.player;
+        const [dx, dy] = DIR_VECS[p.dir];
+        const cx = p.x + p.w / 2 + dx * 12;
+        const cy = p.y + p.h / 2 + dy * 12;
+
+        // NPCs
+        for (const npc of game.npcs) {
+          if (Math.hypot(cx - (npc.x + 8), cy - (npc.y + 8)) < 16) {
+            game.dialog = { speaker: npc.sprite === "npc_elder" ? "長老" : "商人", text: npc.dialog };
+            playSfx("ui_select");
+            return;
+          }
+        }
+
+        // Props (chests, signs)
+        for (const prop of game.props) {
+          if (Math.hypot(cx - (prop.x + 8), cy - (prop.y + 8)) < 16) {
+            if (prop.prop === "chest_closed") {
+              prop.prop = "chest_open";
+              game.chestOpened.add(prop.id);
+              playSfx("chest_open");
+              if (prop.loot === "potion_hp") {
+                p.potions += 1;
+                game.dialog = { speaker: "寶箱", text: "獲得了 生命藥水！按 Q 可隨時飲用。" };
+              } else if (prop.loot === "key") {
+                p.keys += 1;
+                game.dialog = { speaker: "寶箱", text: "獲得了 黃金鑰匙！" };
+              } else if (prop.loot === "ruby") {
+                p.coins += 25;
+                game.dialog = { speaker: "寶箱", text: "獲得了 紅寶石！價值 25 金幣！" };
+              } else {
+                p.coins += 10;
+                game.dialog = { speaker: "寶箱", text: "獲得了 10 金幣！" };
+              }
+              return;
+            }
+            if (prop.prop === "sign") {
+              game.dialog = { speaker: "告示牌", text: prop.text || "北邊：古老地城" };
+              playSfx("ui_select");
+              return;
+            }
+          }
+        }
+      }
+
+      function usePotion() {
+        const p = game.player;
+        if (p.potions > 0 && p.hp < p.maxHp) {
+          p.potions -= 1;
+          p.hp = Math.min(p.maxHp, p.hp + 2);
+          spawnVfx("heal_sparkles", p.x - 2, p.y - 2);
+          playSfx("potion_heal");
+          showBanner("HP RESTORED!", 1.0);
+        }
+      }
+
+      function triggerAttack() {
+        const p = game.player;
+        if (p.attackCooldown > 0) return;
+        p.attackTimer = 0.2;
+        p.attackCooldown = 0.3;
+        playSfx("sword_swing");
+
+        const [dx, dy] = DIR_VECS[p.dir];
+        const hx = p.x + p.w / 2 + dx * 13;
+        const hy = p.y + p.h / 2 + dy * 13;
+        spawnVfx("sword_slash", hx - 8, hy - 8);
+
+        // Hit enemies
+        for (let i = game.enemies.length - 1; i >= 0; i--) {
+          const e = game.enemies[i];
+          const ex = e.x + e.w / 2;
+          const ey = e.y + e.h / 2;
+          if (Math.hypot(hx - ex, hy - ey) < 16) {
+            e.hp -= 1;
+            e.hitFlash = 0.14;
+            e.knockTimer = 0.16;
+            const dLen = Math.max(1, Math.hypot(ex - (p.x + p.w / 2), ey - (p.y + p.h / 2)));
+            e.vx = ((ex - (p.x + p.w / 2)) / dLen) * 90;
+            e.vy = ((ey - (p.y + p.h / 2)) / dLen) * 90;
+            spawnVfx("hit_spark", ex - 8, ey - 8);
+            if (e.hp <= 0) {
+              playSfx("enemy_defeat");
+              spawnVfx("explosion", ex - 8, ey - 8);
+              game.drops.push({ x: e.x, y: e.y, timer: 0 });
+              p.kills += 1;
+              p.xp += e.xp;
+              if (p.xp >= p.level * 50) {
+                p.xp -= p.level * 50;
+                p.level += 1;
+                p.maxHp = Math.min(10, p.maxHp + 1);
+                p.hp = p.maxHp;
+                spawnVfx("heal_sparkles", p.x - 2, p.y - 2);
+                playSfx("level_up");
+                showBanner(`LEVEL UP! LV.${p.level}`, 1.8);
+              }
+              game.enemies.splice(i, 1);
+            } else {
+              playSfx("hit_enemy");
+            }
+          }
+        }
+      }
+
+      function update(dt) {
+        game.time += dt;
+        if (game.banner) {
+          game.banner.timer -= dt;
+          if (game.banner.timer <= 0) game.banner = null;
+        }
+
+        if (game.mode === "title") {
+          if (justPressed.has("enter") || justPressed.has(" ")) {
+            startGame();
+          }
+          justPressed.clear();
+          return;
+        }
+        if (game.mode === "gameover") {
+          if (justPressed.has("enter") || justPressed.has(" ")) {
+            startGame();
+          }
+          justPressed.clear();
+          return;
+        }
+        if (game.mode !== "playing") {
+          justPressed.clear();
+          return;
+        }
+
+        // Dialog open
+        if (game.dialog) {
+          if (justPressed.has("e") || justPressed.has("enter") || justPressed.has(" ") || justPressed.has("escape")) {
+            game.dialog = null;
+            playSfx("ui_confirm");
+          }
+          justPressed.clear();
+          return;
+        }
+
+        const p = game.player;
+        if (p.attackTimer > 0) p.attackTimer -= dt;
+        if (p.attackCooldown > 0) p.attackCooldown -= dt;
+        if (p.invuln > 0) p.invuln -= dt;
+        if (game.portalCooldown > 0) game.portalCooldown -= dt;
+
+        // Actions
+        if (justPressed.has(" ") || justPressed.has("z") || justPressed.has("j")) triggerAttack();
+        if (justPressed.has("e") || justPressed.has("enter") || justPressed.has("x")) tryInteract();
+        if (justPressed.has("q") || justPressed.has("h")) usePotion();
+
+        // Movement
+        let mx = 0, my = 0;
+        if (keys.has("arrowleft") || keys.has("a")) mx -= 1;
+        if (keys.has("arrowright") || keys.has("d")) mx += 1;
+        if (keys.has("arrowup") || keys.has("w")) my -= 1;
+        if (keys.has("arrowdown") || keys.has("s")) my += 1;
+
+        if (mx !== 0 || my !== 0) {
+          if (Math.abs(mx) > Math.abs(my)) p.dir = mx < 0 ? 2 : 3;
+          else p.dir = my < 0 ? 1 : 0;
+
+          const len = Math.hypot(mx, my);
+          const stepX = (mx / len) * p.speed * dt;
+          const stepY = (my / len) * p.speed * dt;
+
+          if (p.attackTimer <= 0) {
+            if (canMoveRect(p.x + stepX, p.y, p.w, p.h)) p.x += stepX;
+            if (canMoveRect(p.x, p.y + stepY, p.w, p.h)) p.y += stepY;
+          }
+
+          p.walkTimer += dt;
+          if (p.walkTimer >= 0.125) {
+            p.walkTimer = 0;
+            p.walkFrame = (p.walkFrame + 1) % 4;
+          }
+          game.stepTimer += dt;
+          if (game.stepTimer >= 0.3) {
+            game.stepTimer = 0;
+            playSfx("footstep_grass");
+          }
+        } else {
+          p.walkFrame = 0;
+        }
+
+        // Portals
+        if (game.portalCooldown <= 0) {
+          const ptx = Math.floor((p.x + p.w / 2) / TILE);
+          const pty = Math.floor((p.y + p.h / 2) / TILE);
+          for (const portal of game.map.spawns.portals || []) {
+            if (ptx === portal.tile_x && pty === portal.tile_y) {
+              playSfx("door_open");
+              loadMap(portal.target_map, portal.target_x, portal.target_y);
+              justPressed.clear();
+              return;
+            }
+          }
+        }
+
+        // Enemies AI & collision
+        for (const e of game.enemies) {
+          if (e.hitFlash > 0) e.hitFlash -= dt;
+          if (e.knockTimer > 0) {
+            e.knockTimer -= dt;
+            const nx = e.x + e.vx * dt;
+            const ny = e.y + e.vy * dt;
+            if (canMoveRect(nx, e.y, e.w, e.h)) e.x = nx;
+            if (canMoveRect(e.x, ny, e.w, e.h)) e.y = ny;
+          } else {
+            const dist = Math.hypot(p.x - e.x, p.y - e.y);
+            let ex = 0, ey = 0;
+            if (dist < 64) {
+              ex = (p.x - e.x) / Math.max(1, dist);
+              ey = (p.y - e.y) / Math.max(1, dist);
+            } else {
+              e.aiTimer -= dt;
+              if (e.aiTimer <= 0) {
+                e.aiTimer = 0.8 + Math.random() * 1.4;
+                const ang = Math.random() * Math.PI * 2;
+                e.dirX = Math.random() < 0.4 ? 0 : Math.cos(ang);
+                e.dirY = Math.random() < 0.4 ? 0 : Math.sin(ang);
+              }
+              ex = e.dirX * 0.5;
+              ey = e.dirY * 0.5;
+            }
+            const nx = e.x + ex * e.speed * dt;
+            const ny = e.y + ey * e.speed * dt;
+            if (canMoveRect(nx, e.y, e.w, e.h)) e.x = nx;
+            if (canMoveRect(e.x, ny, e.w, e.h)) e.y = ny;
+          }
+
+          // Contact damage
+          if (p.invuln <= 0 && Math.hypot((p.x + 6) - (e.x + 6), (p.y + 6) - (e.y + 6)) < 11) {
+            p.hp = Math.max(0, p.hp - e.damage);
+            p.invuln = 1.0;
+            playSfx("hit_player");
+            spawnVfx("hit_spark", p.x - 2, p.y - 2);
+            if (p.hp <= 0) {
+              game.mode = "gameover";
+              currentBgm && currentBgm.pause();
+            }
+          }
+        }
+
+        // Coin drops
+        for (let i = game.drops.length - 1; i >= 0; i--) {
+          const d = game.drops[i];
+          d.timer += dt;
+          if (Math.hypot((p.x + 6) - (d.x + 6), (p.y + 6) - (d.y + 6)) < 12) {
+            p.coins += 5;
+            playSfx("coin_pickup");
+            game.drops.splice(i, 1);
+          }
+        }
+
+        // VFX
+        for (let i = game.vfx.length - 1; i >= 0; i--) {
+          const v = game.vfx[i];
+          v.timer += dt;
+          const step = 1 / v.fps;
+          if (v.timer >= step) {
+            v.timer -= step;
+            v.frame += 1;
+            if (v.frame >= v.frames) game.vfx.splice(i, 1);
+          }
+        }
+
+        justPressed.clear();
+      }
+
+      function renderTitle() {
+        ctx.fillStyle = "#141022";
+        ctx.fillRect(0, 0, W, H);
+        ctx.drawImage(imgs.bg_title, 0, 30, 320, 180);
+
+        // Title panel
+        draw9Slice(imgs.ui_panel, 44, 44, 232, 60, 16);
+        ctx.fillStyle = "#f8cc44";
+        ctx.font = "bold 18px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("ELDERVALE QUEST", W / 2, 72);
+        ctx.fillStyle = "#f8f5ec";
+        ctx.font = "10px monospace";
+        ctx.fillText("pixel-rpg-starter playable demo", W / 2, 90);
+
+        // Play button
+        draw9Slice(imgs.ui_btn, 108, 152, 104, 32, 12);
+        ctx.fillStyle = "#1c161e";
+        ctx.font = "bold 12px monospace";
+        ctx.fillText("START GAME", W / 2, 172);
+
+        const blink = Math.floor(game.time * 2) % 2 === 0;
+        if (blink) {
+          ctx.drawImage(imgs.ui_cursor, 88, 160);
+        }
+        ctx.textAlign = "left";
+      }
+
+      function render() {
+        if (game.mode === "loading") {
+          ctx.fillStyle = "#141022";
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "#f8cc44";
+          ctx.font = "12px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("LOADING ASSETS...", W / 2, H / 2);
+          ctx.textAlign = "left";
+          return;
+        }
+        if (game.mode === "title") {
+          renderTitle();
+          return;
+        }
+
+        const tsMeta = manifest.tilesets[game.map.tileset];
+        const tsImg = imgs["ts_" + game.map.tileset];
+        const animTick = Math.floor(game.time * 3);
+
+        // 1. Ground tiles
+        for (let ty = 0; ty < game.map.height; ty++) {
+          for (let tx = 0; tx < game.map.width; tx++) {
+            const tileName = game.grid[ty][tx];
+            let def = tsMeta.tiles[tileName];
+            let col = def.col, row = def.row;
+            if (def.anim_group && tsMeta.animations && tsMeta.animations[def.anim_group]) {
+              const frames = tsMeta.animations[def.anim_group].frames;
+              const f = frames[animTick % frames.length];
+              col = f[0];
+              row = f[1];
+            }
+            ctx.drawImage(tsImg, col * TILE, row * TILE, TILE, TILE, tx * TILE, ty * TILE, TILE, TILE);
+          }
+        }
+
+        // 2. Props
+        for (const prop of game.props) {
+          let pName = prop.prop;
+          if (pName === "campfire_0") pName = animTick % 2 === 0 ? "campfire_0" : "campfire_1";
+          const def = manifest.tilesets.props.tiles[pName];
+          if (def) {
+            ctx.drawImage(imgs.ts_props, def.col * TILE, def.row * TILE, TILE, TILE, prop.x, prop.y, TILE, TILE);
+          }
+        }
+
+        // 3. Drops (spinning coins)
+        const coinFrame = Math.floor(game.time * 8) % 4;
+        for (const d of game.drops) {
+          ctx.drawImage(imgs.vfx_coin_spin, coinFrame * TILE, 0, TILE, TILE, d.x - 2, d.y - 2, TILE, TILE);
+        }
+
+        // 4. Decorations (buildings & trees)
+        for (const dec of game.map.spawns.decorations || []) {
+          const im = imgs["spr_" + dec.sprite];
+          if (im) {
+            const dx = dec.tile_x * TILE - (im.width - TILE) / 2;
+            const dy = dec.tile_y * TILE - (im.height - TILE);
+            ctx.drawImage(im, Math.round(dx), Math.round(dy));
+          }
+        }
+
+        // 5. NPCs
+        const npcFrame = Math.floor(game.time * 2) % 2;
+        for (const npc of game.npcs) {
+          ctx.drawImage(imgs["spr_" + npc.sprite], npcFrame * TILE, 0, TILE, TILE, npc.x, npc.y, TILE, TILE);
+        }
+
+        // 6. Enemies
+        for (const e of game.enemies) {
+          const ef = Math.floor(game.time * 7) % 4;
+          if (e.hitFlash > 0) ctx.filter = "brightness(3)";
+          ctx.drawImage(imgs["spr_" + e.type], ef * TILE, 0, TILE, TILE, Math.round(e.x - 2), Math.round(e.y - 2), TILE, TILE);
+          ctx.filter = "none";
+        }
+
+        // 7. Player
+        const p = game.player;
+        const blinkSkip = p.invuln > 0 && Math.floor(game.time * 16) % 2 === 0;
+        if (!blinkSkip) {
+          if (p.attackTimer > 0) {
+            const af = p.attackTimer > 0.1 ? 0 : 1;
+            ctx.drawImage(imgs.spr_hero_attack, p.dir * TILE, af * TILE, TILE, TILE, Math.round(p.x - 2), Math.round(p.y - 2), TILE, TILE);
+          } else {
+            ctx.drawImage(imgs.spr_hero, p.walkFrame * TILE, p.dir * TILE, TILE, TILE, Math.round(p.x - 2), Math.round(p.y - 2), TILE, TILE);
+          }
+        }
+
+        // 8. VFX
+        for (const v of game.vfx) {
+          ctx.drawImage(imgs["vfx_" + v.name], v.frame * TILE, 0, TILE, TILE, Math.round(v.x), Math.round(v.y), TILE, TILE);
+        }
+
+        // 9. HUD (compact corner badges so northern cave entrance stays visible)
+        ctx.fillStyle = "rgba(20, 16, 32, 0.76)";
+        ctx.fillRect(2, 2, p.maxHp * 13 + 6, 16);
+        ctx.fillRect(166, 2, 152, 16);
+        for (let i = 0; i < p.maxHp; i++) {
+          const frame = i < p.hp ? 0 : 2;
+          ctx.drawImage(imgs.ui_hearts, frame * 16, 0, 16, 16, 5 + i * 13, 3, 13, 13);
+        }
+        // Coins & Potions & Level
+        ctx.drawImage(imgs.ui_items, 5 * 16, 0, 16, 16, 170, 3, 13, 13);
+        ctx.fillStyle = "#f8cc44";
+        ctx.font = "bold 10px monospace";
+        ctx.fillText(String(p.coins), 185, 13);
+
+        ctx.drawImage(imgs.ui_items, 3 * 16, 0, 16, 16, 214, 3, 13, 13);
+        ctx.fillStyle = "#f8f5ec";
+        ctx.fillText(`x${p.potions}`, 229, 13);
+
+        ctx.fillStyle = "#98def4";
+        ctx.fillText(`LV.${p.level}`, 266, 13);
+
+        // 10. Dialog Box (9-slice)
+        if (game.dialog) {
+          draw9Slice(imgs.ui_panel, 10, 170, 300, 62, 16);
+          ctx.fillStyle = "#f8cc44";
+          ctx.font = "bold 10px monospace";
+          ctx.fillText(game.dialog.speaker, 24, 188);
+          ctx.fillStyle = "#f8f5ec";
+          ctx.font = "10px monospace";
+          ctx.fillText(game.dialog.text.slice(0, 34), 24, 205);
+          if (game.dialog.text.length > 34) {
+            ctx.fillText(game.dialog.text.slice(34, 68), 24, 219);
+          }
+          if (Math.floor(game.time * 3) % 2 === 0) {
+            ctx.drawImage(imgs.ui_cursor, 288, 208, 12, 12);
+          }
+        }
+
+        // 11. Area banner
+        if (game.banner) {
+          draw9Slice(imgs.ui_panel, 82, 26, 156, 28, 12);
+          ctx.fillStyle = "#f8cc44";
+          ctx.font = "bold 10px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(game.banner.text, W / 2, 44);
+          ctx.textAlign = "left";
+        }
+
+        // 12. Game Over overlay
+        if (game.mode === "gameover") {
+          ctx.fillStyle = "rgba(10, 6, 16, 0.72)";
+          ctx.fillRect(0, 0, W, H);
+          draw9Slice(imgs.ui_panel, 68, 70, 184, 96, 16);
+          ctx.fillStyle = "#de443e";
+          ctx.font = "bold 16px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("GAME OVER", W / 2, 102);
+          ctx.fillStyle = "#f8f5ec";
+          ctx.font = "10px monospace";
+          ctx.fillText(`COINS: ${p.coins}   KILLS: ${p.kills}`, W / 2, 124);
+          ctx.fillStyle = "#f8cc44";
+          ctx.fillText("PRESS ENTER / CLICK TO RETRY", W / 2, 146);
+          ctx.textAlign = "left";
+        }
+      }
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      async function boot() {
+        try {
+          manifest = await loadJson("manifest.json");
+          mapsData.overworld = await loadJson(manifest.sample_maps.overworld);
+          mapsData.dungeon = await loadJson(manifest.sample_maps.dungeon);
+
+          const imgEntries = [
+            ["bg_title", manifest.backgrounds.title_fantasy.path],
+            ["ts_overworld", manifest.tilesets.overworld.path],
+            ["ts_dungeon", manifest.tilesets.dungeon.path],
+            ["ts_props", manifest.tilesets.props.path],
+            ["spr_hero", manifest.sprites.hero.path],
+            ["spr_hero_attack", manifest.sprites.hero_attack.path],
+            ["spr_slime", manifest.sprites.slime.path],
+            ["spr_skeleton", manifest.sprites.skeleton.path],
+            ["spr_bat", manifest.sprites.bat.path],
+            ["spr_goblin", manifest.sprites.goblin.path],
+            ["spr_npc_elder", manifest.sprites.npc_elder.path],
+            ["spr_npc_merchant", manifest.sprites.npc_merchant.path],
+            ["spr_tree_oak", manifest.sprites.tree_oak.path],
+            ["spr_tree_pine", manifest.sprites.tree_pine.path],
+            ["spr_house_cottage", manifest.sprites.house_cottage.path],
+            ["vfx_sword_slash", manifest.vfx.sword_slash.path],
+            ["vfx_hit_spark", manifest.vfx.hit_spark.path],
+            ["vfx_explosion", manifest.vfx.explosion.path],
+            ["vfx_heal_sparkles", manifest.vfx.heal_sparkles.path],
+            ["vfx_coin_spin", manifest.vfx.coin_spin.path],
+            ["ui_items", manifest.ui.items_atlas.path],
+            ["ui_hearts", manifest.ui.hearts.path],
+            ["ui_mana", manifest.ui.mana.path],
+            ["ui_panel", manifest.ui.panel_9slice.path],
+            ["ui_btn", manifest.ui.button_normal.path],
+            ["ui_cursor", manifest.ui.cursor.path],
+          ];
+          await Promise.all(imgEntries.map(async ([k, p]) => {
+            imgs[k] = await loadImage(p);
+          }));
+
+          for (const [k, v] of Object.entries(manifest.audio.sfx)) {
+            audioCache["sfx_" + k] = makeAudio(v.path, false);
+          }
+          for (const [k, v] of Object.entries(manifest.audio.bgm)) {
+            audioCache["bgm_" + k] = makeAudio(v.path, true);
+          }
+
+          game.mode = "title";
+          statusEl.textContent = "準備完成 — 點擊畫面開始";
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = "載入失敗: " + err.message;
+        }
+      }
+
+      boot();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

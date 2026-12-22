@@ -9,6 +9,7 @@
 ![Pixel RPG Starter Pack Preview](docs/asset_preview.png)
 
 - **機器可讀索引**：[`manifest.json`](manifest.json)（精準尺寸、網格座標、碰撞屬性、動畫 FPS、音效觸發點、調色盤）
+- **可直接試玩 Demo**：[`demo/index.html`](demo/index.html)（HTML5 Canvas + 音效，啟動本地伺服器即可遊玩）
 - **AI 建置指南與範例 Prompt**：[`docs/AI_BUILD_GUIDE.md`](docs/AI_BUILD_GUIDE.md)
 - **範例可玩地圖**：[`docs/maps/overworld_sample.json`](docs/maps/overworld_sample.json)、[`docs/maps/dungeon_sample.json`](docs/maps/dungeon_sample.json)
 - **可重現生成腳本**：[`source/art/generate_assets.py`](source/art/generate_assets.py)、[`source/audio/generate_audio.py`](source/audio/generate_audio.py)
