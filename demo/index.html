@@ -2,87 +2,196 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Eldervale Quest — Pixel RPG Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Eldervale Quest — Action RPG</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23201a2e'/><text x='2' y='13' font-size='12'>⚔</text></svg>" />
   <style>
     :root {
-      --bg: #120f1a;
-      --panel: #201a2e;
+      --bg: #0f0b17;
+      --panel: #1f1930;
       --gold: #f8cc44;
-      --gold-dark: #d08e26;
+      --gold-dark: #c98824;
       --text: #f8f5ec;
-      --muted: #b8b2c8;
+      --muted: #b8b0cc;
+      --accent: #4ca8da;
+      --danger: #de443e;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #221a35 0%, var(--bg) 65%);
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 15%, #2a1f45 0%, var(--bg) 70%);
       color: var(--text);
-      font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", monospace;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .app {
+      width: 100%;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 12px;
-      user-select: none;
+      gap: 6px;
+      padding: 6px 8px;
     }
-    .header {
+    .topbar {
+      width: min(960px, 100%);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      width: min(960px, 100%);
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
     }
-    .title-badge {
-      font-size: 14px;
-      font-weight: bold;
-      color: var(--gold);
-      letter-spacing: 1px;
-    }
-    .controls-bar {
+    .brand {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
     }
-    button.hud-btn {
-      background: #2d2342;
+    .quest-pill {
+      background: rgba(31, 25, 48, 0.9);
+      border: 1px solid rgba(248, 204, 68, 0.45);
       color: var(--text);
-      border: 2px solid var(--gold-dark);
-      padding: 4px 10px;
-      font-family: inherit;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 50vw;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    button.mini-btn {
+      background: #2b2140;
+      color: var(--text);
+      border: 1px solid var(--gold-dark);
+      border-radius: 6px;
+      padding: 4px 8px;
       font-size: 12px;
       cursor: pointer;
+      line-height: 1;
     }
-    button.hud-btn:hover { border-color: var(--gold); color: var(--gold); }
-    .stage {
+    button.mini-btn:active { transform: scale(0.95); }
+
+    .stage-wrap {
       position: relative;
       width: min(960px, 100%);
+      max-height: calc(100dvh - 180px);
       aspect-ratio: 4 / 3;
-      border: 4px solid #3c3252;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+      border: 3px solid #493c66;
+      border-radius: 8px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(248, 204, 68, 0.18);
       background: #000;
       overflow: hidden;
+      flex-shrink: 1;
     }
-    canvas {
+    canvas#game {
       width: 100%;
       height: 100%;
       display: block;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
+      touch-action: none;
     }
-    .help {
+
+    /* Touch / Mobile Controller Bar */
+    .touch-deck {
       width: min(960px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 2px;
+      flex-shrink: 0;
+      touch-action: none;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 42px);
+      gap: 4px;
+    }
+    .dpad-btn {
+      background: rgba(43, 33, 64, 0.88);
+      border: 2px solid rgba(248, 204, 68, 0.4);
+      border-radius: 10px;
+      color: var(--gold);
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+    }
+    .dpad-btn.active, .dpad-btn:active {
+      background: rgba(248, 204, 68, 0.28);
+      border-color: var(--gold);
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .dpad-empty { pointer-events: none; }
+
+    .action-pad {
+      display: grid;
+      grid-template-columns: repeat(2, 62px);
+      grid-template-rows: repeat(2, 54px);
+      gap: 8px;
+      align-items: center;
+      justify-items: center;
+    }
+    .act-btn {
+      width: 58px;
+      height: 52px;
+      border-radius: 14px;
+      border: 2px solid;
+      font-weight: 700;
       font-size: 12px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+    }
+    .act-btn .ico { font-size: 18px; line-height: 1; }
+    .act-btn.active, .act-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+      filter: brightness(1.2);
+    }
+    .btn-attack { background: rgba(196, 54, 48, 0.88); border-color: #ff9c8a; }
+    .btn-dash { background: rgba(58, 128, 186, 0.88); border-color: #98def4; }
+    .btn-talk { background: rgba(198, 142, 34, 0.9); border-color: #fff2a8; }
+    .btn-pot { background: rgba(54, 152, 98, 0.88); border-color: #8cf2be; }
+
+    .kbd-hint {
+      font-size: 11px;
       color: var(--muted);
       text-align: center;
-      line-height: 1.6;
+      display: none;
     }
-    .help kbd {
+    @media (min-width: 820px) and (hover: hover) {
+      .stage-wrap { max-height: calc(100dvh - 110px); }
+      .touch-deck { display: none; }
+      .kbd-hint { display: block; }
+    }
+    .kbd-hint kbd {
       background: #271f38;
       border: 1px solid #594b78;
       padding: 1px 5px;
@@ -93,31 +202,52 @@
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="title-badge">⚔ ELDERVALE QUEST — pixel-rpg-starter demo</div>
-    <div class="controls-bar">
-      <span id="status-text">載入資產中...</span>
-      <button class="hud-btn" id="btn-mute">🔊 音效: 開</button>
-      <button class="hud-btn" id="btn-reset">↻ 重新開始</button>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">⚔ ELDERVALE</div>
+      <div class="quest-pill" id="quest-pill">載入中...</div>
+      <div class="top-actions">
+        <button class="mini-btn" id="btn-mute" title="開關音效">🔊</button>
+        <button class="mini-btn" id="btn-reset" title="重新開始">↻</button>
+      </div>
     </div>
-  </div>
 
-  <div class="stage">
-    <canvas id="game" width="320" height="240"></canvas>
-  </div>
+    <div class="stage-wrap">
+      <canvas id="game" width="320" height="240"></canvas>
+    </div>
 
-  <div class="help">
-    移動：<kbd>WASD</kbd> / <kbd>↑↓←→</kbd> ｜
-    揮劍攻擊：<kbd>Space</kbd> / <kbd>Z</kbd> ｜
-    互動（NPC / 寶箱 / 告示牌）：<kbd>E</kbd> / <kbd>Enter</kbd> ｜
-    喝藥水：<kbd>Q</kbd> ｜
-    北邊洞穴可進入地城！
+    <div class="touch-deck" aria-label="虛擬控制器">
+      <div class="dpad">
+        <div class="dpad-empty"></div>
+        <button class="dpad-btn" data-dir="up" aria-label="上">▲</button>
+        <div class="dpad-empty"></div>
+        <button class="dpad-btn" data-dir="left" aria-label="左">◀</button>
+        <div class="dpad-empty"></div>
+        <button class="dpad-btn" data-dir="right" aria-label="右">▶</button>
+        <div class="dpad-empty"></div>
+        <button class="dpad-btn" data-dir="down" aria-label="下">▼</button>
+        <div class="dpad-empty"></div>
+      </div>
+
+      <div class="action-pad">
+        <button class="act-btn btn-talk" data-act="interact"><span class="ico">💬</span>互動</button>
+        <button class="act-btn btn-pot" data-act="potion"><span class="ico">🧪</span>藥水</button>
+        <button class="act-btn btn-dash" data-act="dash"><span class="ico">»</span>衝刺</button>
+        <button class="act-btn btn-attack" data-act="attack"><span class="ico">⚔</span>揮劍</button>
+      </div>
+    </div>
+
+    <div class="kbd-hint">
+      移動 <kbd>WASD</kbd>/<kbd>↑↓←→</kbd> ｜
+      攻擊 <kbd>Space</kbd>/<kbd>Z</kbd>（三連擊暴擊） ｜
+      衝刺 <kbd>Shift</kbd>/<kbd>C</kbd> ｜
+      互動 <kbd>E</kbd>/<kbd>Enter</kbd> ｜
+      藥水 <kbd>Q</kbd>
+    </div>
   </div>
 
   <script>
     (() => {
-      // Optional inline bundle hook for standalone single-file preview builds.
-      // When served from the repo at demo/index.html, these remain undefined and fetch relative paths.
       const INLINE_DATA = window.__RPG_INLINE_DATA__ || null;
       const BASE = INLINE_DATA ? "" : "../";
 
@@ -126,37 +256,70 @@
       ctx.imageSmoothingEnabled = false;
 
       const W = 320, H = 240, TILE = 16;
-      const statusEl = document.getElementById("status-text");
+      const questEl = document.getElementById("quest-pill");
       const muteBtn = document.getElementById("btn-mute");
       const resetBtn = document.getElementById("btn-reset");
 
-      // Input state
+      // Input state (keyboard + touch unified)
       const keys = new Set();
+      const touchDirs = new Set();
       const justPressed = new Set();
+
       window.addEventListener("keydown", (e) => {
         const k = e.key.toLowerCase();
-        if (["arrowup","arrowdown","arrowleft","arrowright"," ","enter"].includes(k)) {
+        if (["arrowup","arrowdown","arrowleft","arrowright"," ","enter","shift"].includes(k)) {
           e.preventDefault();
         }
         if (!keys.has(k)) justPressed.add(k);
         keys.add(k);
-      });
+      }, { passive: false });
       window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
-      canvas.addEventListener("mousedown", (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const cx = ((e.clientX - rect.left) / rect.width) * W;
-        const cy = ((e.clientY - rect.top) / rect.height) * H;
-        if (game.mode === "title" || game.mode === "gameover") {
+
+      // Touch D-Pad
+      document.querySelectorAll(".dpad-btn").forEach((btn) => {
+        const dir = btn.dataset.dir;
+        const on = (e) => { e.preventDefault(); touchDirs.add(dir); btn.classList.add("active"); };
+        const off = (e) => { e.preventDefault(); touchDirs.delete(dir); btn.classList.remove("active"); };
+        btn.addEventListener("pointerdown", on);
+        btn.addEventListener("pointerup", off);
+        btn.addEventListener("pointerleave", off);
+        btn.addEventListener("pointercancel", off);
+      });
+
+      // Touch Action Buttons
+      document.querySelectorAll(".act-btn").forEach((btn) => {
+        const act = btn.dataset.act;
+        const fire = (e) => {
+          e.preventDefault();
+          btn.classList.add("active");
+          if (game.mode === "title" || game.mode === "gameover" || game.mode === "victory") {
+            startGame();
+            return;
+          }
+          if (act === "attack") justPressed.add(" ");
+          if (act === "dash") justPressed.add("shift");
+          if (act === "interact") justPressed.add("e");
+          if (act === "potion") justPressed.add("q");
+        };
+        const off = () => btn.classList.remove("active");
+        btn.addEventListener("pointerdown", fire);
+        btn.addEventListener("pointerup", off);
+        btn.addEventListener("pointerleave", off);
+        btn.addEventListener("pointercancel", off);
+      });
+
+      canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (game.mode === "title" || game.mode === "gameover" || game.mode === "victory") {
           startGame();
         } else if (game.dialog) {
-          game.dialog = null;
-          playSfx("ui_confirm");
-        } else if (cx >= 0 && cy >= 0) {
+          closeOrAdvanceDialog();
+        } else {
           justPressed.add(" ");
         }
       });
 
-      // Audio system
+      // Audio
       const audioCache = {};
       let currentBgm = null;
       let currentBgmName = "";
@@ -164,59 +327,45 @@
 
       muteBtn.addEventListener("click", () => {
         muted = !muted;
-        muteBtn.textContent = muted ? "🔇 音效: 關" : "🔊 音效: 開";
+        muteBtn.textContent = muted ? "🔇" : "🔊";
         if (currentBgm) currentBgm.muted = muted;
       });
-
       resetBtn.addEventListener("click", () => startGame());
 
       function loadImage(relPath) {
         return new Promise((resolve, reject) => {
           const img = new Image();
           img.onload = () => resolve(img);
-          img.onerror = () => reject(new Error("Failed to load image: " + relPath));
-          img.src = INLINE_DATA && INLINE_DATA.images[relPath]
-            ? INLINE_DATA.images[relPath]
-            : BASE + relPath;
+          img.onerror = () => reject(new Error("Failed to load " + relPath));
+          img.src = INLINE_DATA && INLINE_DATA.images[relPath] ? INLINE_DATA.images[relPath] : BASE + relPath;
         });
       }
-
       async function loadJson(relPath) {
-        if (INLINE_DATA && INLINE_DATA.json[relPath]) {
-          return structuredClone(INLINE_DATA.json[relPath]);
-        }
+        if (INLINE_DATA && INLINE_DATA.json[relPath]) return structuredClone(INLINE_DATA.json[relPath]);
         const res = await fetch(BASE + relPath);
-        if (!res.ok) throw new Error("Failed to load JSON: " + relPath);
+        if (!res.ok) throw new Error("Failed to load " + relPath);
         return res.json();
       }
-
       function makeAudio(relPath, loop = false) {
-        const src = INLINE_DATA && INLINE_DATA.audio[relPath]
-          ? INLINE_DATA.audio[relPath]
-          : BASE + relPath;
+        const src = INLINE_DATA && INLINE_DATA.audio[relPath] ? INLINE_DATA.audio[relPath] : BASE + relPath;
         const a = new Audio(src);
         a.loop = loop;
-        a.volume = loop ? 0.35 : 0.55;
+        a.volume = loop ? 0.32 : 0.55;
         a.muted = muted;
         return a;
       }
-
       function playSfx(name) {
         if (muted || !audioCache["sfx_" + name]) return;
         try {
           const a = audioCache["sfx_" + name].cloneNode();
-          a.volume = 0.5;
+          a.volume = 0.48;
           a.muted = muted;
           a.play().catch(() => {});
         } catch {}
       }
-
       function playBgm(name) {
         if (currentBgmName === name) return;
-        if (currentBgm) {
-          currentBgm.pause();
-          currentBgm.currentTime = 0;
-        }
+        if (currentBgm) { currentBgm.pause(); currentBgm.currentTime = 0; }
         currentBgmName = name;
         const a = audioCache["bgm_" + name];
         if (!a) return;
@@ -225,15 +374,19 @@
         a.play().catch(() => {});
       }
 
-      // Assets & Manifest
+      // Assets & State
       let manifest = null;
       const mapsData = {};
       const imgs = {};
 
-      // Game State
+      const DIR_VECS = [[0, 1], [0, -1], [-1, 0], [1, 0]];
+
       const game = {
-        mode: "loading", // loading | title | playing | gameover
+        mode: "loading", // loading | title | playing | gameover | victory
         time: 0,
+        runTime: 0,
+        hitstop: 0,
+        shake: 0,
         mapName: "overworld",
         map: null,
         grid: [],
@@ -242,47 +395,75 @@
         enemies: [],
         drops: [],
         vfx: [],
+        particles: [],
+        ambient: [],
+        floaters: [],
         dialog: null,
         portalCooldown: 0,
         stepTimer: 0,
         banner: null,
+        bossSpawned: false,
+        bossDefeated: false,
+        chestOpened: new Set(),
+        brokenProps: new Set(),
         player: {
           x: 144, y: 96, w: 12, h: 12,
-          dir: 0, // 0 down, 1 up, 2 left, 3 right
-          hp: 6, maxHp: 6,
-          mp: 4, maxMp: 4,
+          dir: 0, hp: 6, maxHp: 6, mp: 4, maxMp: 4,
           coins: 0, potions: 1, keys: 0, kills: 0, xp: 0, level: 1,
-          speed: 64,
-          attackTimer: 0, attackCooldown: 0,
-          invuln: 0,
-          walkFrame: 0,
-          walkTimer: 0,
+          speed: 70,
+          attackTimer: 0, attackCooldown: 0, comboCount: 0, comboReset: 0,
+          dashTimer: 0, dashCooldown: 0, dashDx: 0, dashDy: 0,
+          invuln: 0, walkFrame: 0, walkTimer: 0,
         },
-        chestOpened: new Set(),
       };
 
-      const DIR_VECS = [
-        [0, 1],   // down
-        [0, -1],  // up
-        [-1, 0],  // left
-        [1, 0],   // right
-      ];
+      function seedAmbient(isDungeon) {
+        game.ambient = [];
+        const count = isDungeon ? 18 : 16;
+        for (let i = 0; i < count; i++) {
+          game.ambient.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * (isDungeon ? 10 : 8),
+            vy: isDungeon ? -(6 + Math.random() * 10) : (Math.random() - 0.5) * 6,
+            phase: Math.random() * Math.PI * 2,
+            size: Math.random() < 0.35 ? 2 : 1,
+          });
+        }
+      }
+
+      function addFloater(text, x, y, color = "#f8f5ec") {
+        game.floaters.push({ text, x, y, vy: -22, life: 0.9, maxLife: 0.9, color });
+      }
+
+      function burstParticles(x, y, color, count = 8, speed = 42) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = (0.4 + Math.random() * 0.8) * speed;
+          game.particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            life: 0.28 + Math.random() * 0.25,
+            maxLife: 0.53,
+            color,
+            size: Math.random() < 0.4 ? 2 : 1,
+          });
+        }
+      }
 
       function draw9Slice(img, x, y, w, h, m) {
         const sw = img.width, sh = img.height;
         const cw = sw - m * 2, ch = sh - m * 2;
         const dw = Math.max(0, w - m * 2), dh = Math.max(0, h - m * 2);
-        // Corners
         ctx.drawImage(img, 0, 0, m, m, x, y, m, m);
         ctx.drawImage(img, sw - m, 0, m, m, x + w - m, y, m, m);
         ctx.drawImage(img, 0, sh - m, m, m, x, y + h - m, m, m);
         ctx.drawImage(img, sw - m, sh - m, m, m, x + w - m, y + h - m, m, m);
-        // Edges
         ctx.drawImage(img, m, 0, cw, m, x + m, y, dw, m);
         ctx.drawImage(img, m, sh - m, cw, m, x + m, y + h - m, dw, m);
         ctx.drawImage(img, 0, m, m, ch, x, y + m, m, dh);
         ctx.drawImage(img, sw - m, m, m, ch, x + w - m, y + m, m, dh);
-        // Center
         ctx.drawImage(img, m, m, cw, ch, x + m, y + m, dw, dh);
       }
 
@@ -293,80 +474,104 @@
       function spawnVfx(name, x, y) {
         const meta = manifest.vfx[name];
         if (!meta) return;
-        game.vfx.push({
-          name, x, y,
-          frame: 0,
-          timer: 0,
-          frames: meta.frames,
-          fps: meta.fps,
-        });
+        game.vfx.push({ name, x, y, frame: 0, timer: 0, frames: meta.frames, fps: meta.fps });
+      }
+
+      function updateQuestUI() {
+        if (game.mode === "title") {
+          questEl.textContent = "準備展開冒險";
+        } else if (game.bossDefeated) {
+          questEl.textContent = "🏆 已擊敗史萊姆王！";
+        } else if (game.mapName === "overworld") {
+          questEl.textContent = "① 前往北邊洞穴進入地城";
+        } else if (game.player.keys === 0 && !game.bossSpawned) {
+          questEl.textContent = "② 開寶箱取得黃金鑰匙";
+        } else if (!game.bossSpawned) {
+          questEl.textContent = "③ 踏上發光祭壇召喚首領";
+        } else {
+          questEl.textContent = "⚔ 擊敗史萊姆王！";
+        }
       }
 
       function loadMap(name, spawnX = null, spawnY = null) {
         const data = mapsData[name];
         game.mapName = name;
         game.map = data;
-        game.grid = data.ground_ascii.map((row) =>
-          [...row].map((ch) => data.legend[ch])
-        );
-        game.props = (data.spawns.props || []).map((p) => {
+        game.grid = data.ground_ascii.map((row) => [...row].map((ch) => data.legend[ch]));
+        game.props = [];
+        for (const p of (data.spawns.props || [])) {
           const id = `${name}:${p.tile_x}:${p.tile_y}`;
+          if (game.brokenProps.has(id)) continue;
           const isOpen = p.prop === "chest_closed" && game.chestOpened.has(id);
-          return {
-            ...p,
-            id,
-            prop: isOpen ? "chest_open" : p.prop,
-            x: p.tile_x * TILE,
-            y: p.tile_y * TILE,
-          };
-        });
-        game.npcs = (data.spawns.npcs || []).map((n) => ({
-          ...n,
-          x: n.tile_x * TILE,
-          y: n.tile_y * TILE,
-        }));
+          game.props.push({ ...p, id, prop: isOpen ? "chest_open" : p.prop, x: p.tile_x * TILE, y: p.tile_y * TILE });
+        }
+        game.npcs = (data.spawns.npcs || []).map((n) => ({ ...n, x: n.tile_x * TILE, y: n.tile_y * TILE }));
         game.enemies = (data.spawns.enemies || []).map((e) => {
           const stats = manifest.sprites[e.type].suggested_stats || { hp: 3, damage: 1, speed: 30, xp: 10 };
           return {
             type: e.type,
-            x: e.tile_x * TILE + 2,
-            y: e.tile_y * TILE + 2,
+            boss: false,
+            x: e.tile_x * TILE + 2, y: e.tile_y * TILE + 2,
             w: 12, h: 12,
-            hp: stats.hp,
-            maxHp: stats.hp,
-            damage: stats.damage,
-            speed: stats.speed,
-            xp: stats.xp,
-            homeX: e.tile_x * TILE + 2,
-            homeY: e.tile_y * TILE + 2,
-            hitFlash: 0,
-            vx: 0, vy: 0,
-            knockTimer: 0,
-            aiTimer: Math.random() * 1.5,
-            dirX: 0, dirY: 0,
+            hp: stats.hp, maxHp: stats.hp, damage: stats.damage, speed: stats.speed, xp: stats.xp,
+            hitFlash: 0, vx: 0, vy: 0, knockTimer: 0, aiTimer: Math.random() * 1.2, dirX: 0, dirY: 0,
           };
         });
         game.drops = [];
         game.vfx = [];
+        game.particles = [];
+        game.floaters = [];
         game.dialog = null;
-        game.portalCooldown = 0.6;
+        game.portalCooldown = 0.7;
+        seedAmbient(name === "dungeon");
 
         const px = spawnX !== null ? spawnX : data.spawns.player.tile_x;
         const py = spawnY !== null ? spawnY : data.spawns.player.tile_y;
         game.player.x = px * TILE + 2;
         game.player.y = py * TILE + 2;
 
-        playBgm(data.bgm);
-        showBanner(name === "overworld" ? "STARTER VILLAGE" : "ANCIENT DUNGEON F1", 1.8);
+        playBgm(name === "dungeon" && game.bossSpawned && !game.bossDefeated ? "battle" : data.bgm);
+        showBanner(name === "overworld" ? "★ 晨光村 STARTER VILLAGE" : "☠ 古老地城 ANCIENT DUNGEON", 1.7);
+        updateQuestUI();
+      }
+
+      function spawnBoss() {
+        if (game.bossSpawned || game.bossDefeated) return;
+        game.bossSpawned = true;
+        game.shake = 6;
+        playBgm("battle");
+        playSfx("door_open");
+        burstParticles(10 * TILE, 4 * TILE, "#8cf2be", 24, 75);
+        spawnVfx("explosion", 9.5 * TILE, 3.5 * TILE);
+        game.enemies.push({
+          type: "slime",
+          boss: true,
+          name: "史萊姆王 SLIME KING",
+          x: 9 * TILE, y: 2.5 * TILE,
+          w: 28, h: 24,
+          hp: 18, maxHp: 18,
+          damage: 1, speed: 34, xp: 100,
+          hitFlash: 0, vx: 0, vy: 0, knockTimer: 0,
+          aiTimer: 0.8, dirX: 0, dirY: 0,
+          lungeCooldown: 2.8,
+        });
+        showBanner("⚠ 史萊姆王 現身！", 2.0);
+        updateQuestUI();
       }
 
       function startGame() {
         game.chestOpened.clear();
+        game.brokenProps.clear();
+        game.bossSpawned = false;
+        game.bossDefeated = false;
+        game.runTime = 0;
+        game.hitstop = 0;
+        game.shake = 0;
         Object.assign(game.player, {
           dir: 0, hp: 6, maxHp: 6, mp: 4, maxMp: 4,
-          coins: 0, potions: 1, keys: 0, kills: 0, xp: 0, level: 1,
-          attackTimer: 0, attackCooldown: 0, invuln: 0,
-          walkFrame: 0, walkTimer: 0,
+          coins: 0, potions: 2, keys: 0, kills: 0, xp: 0, level: 1,
+          attackTimer: 0, attackCooldown: 0, comboCount: 0, comboReset: 0,
+          dashTimer: 0, dashCooldown: 0, invuln: 0, walkFrame: 0, walkTimer: 0,
         });
         game.mode = "playing";
         loadMap("overworld");
@@ -382,9 +587,7 @@
         if (tsDef && tsDef.solid) return true;
         for (const p of game.props) {
           const pDef = manifest.tilesets.props.tiles[p.prop];
-          if (pDef && pDef.solid && tx === p.tile_x && ty === p.tile_y) {
-            return true;
-          }
+          if (pDef && pDef.solid && tx === p.tile_x && ty === p.tile_y) return true;
         }
         return false;
       }
@@ -398,45 +601,73 @@
         );
       }
 
+      function closeOrAdvanceDialog() {
+        if (game.dialog && game.dialog.onClose) {
+          const fn = game.dialog.onClose;
+          game.dialog = null;
+          fn();
+        } else {
+          game.dialog = null;
+        }
+        playSfx("ui_confirm");
+      }
+
       function tryInteract() {
         const p = game.player;
         const [dx, dy] = DIR_VECS[p.dir];
-        const cx = p.x + p.w / 2 + dx * 12;
-        const cy = p.y + p.h / 2 + dy * 12;
+        const cx = p.x + p.w / 2 + dx * 13;
+        const cy = p.y + p.h / 2 + dy * 13;
 
-        // NPCs
         for (const npc of game.npcs) {
-          if (Math.hypot(cx - (npc.x + 8), cy - (npc.y + 8)) < 16) {
-            game.dialog = { speaker: npc.sprite === "npc_elder" ? "長老" : "商人", text: npc.dialog };
+          if (Math.hypot(cx - (npc.x + 8), cy - (npc.y + 8)) < 18) {
+            if (npc.sprite === "npc_elder") {
+              game.dialog = { speaker: "村莊長老", text: "勇者啊，北邊洞穴出現了史萊姆王！先拿到鑰匙再去祭壇討伐它吧！" };
+            } else {
+              if (p.coins >= 15) {
+                game.dialog = {
+                  speaker: "旅行商人",
+                  text: "花 15 金幣購買一瓶生命藥水嗎？（再按互動購買）",
+                  onClose: () => {
+                    p.coins -= 15;
+                    p.potions += 1;
+                    playSfx("coin_pickup");
+                    addFloater("+1 藥水", p.x + 6, p.y - 4, "#8cf2be");
+                  },
+                };
+              } else {
+                game.dialog = { speaker: "旅行商人", text: "生命藥水每瓶 15 金幣。擊敗怪物或打破陶罐可以收集金幣！" };
+              }
+            }
             playSfx("ui_select");
             return;
           }
         }
 
-        // Props (chests, signs)
         for (const prop of game.props) {
-          if (Math.hypot(cx - (prop.x + 8), cy - (prop.y + 8)) < 16) {
+          if (Math.hypot(cx - (prop.x + 8), cy - (prop.y + 8)) < 18) {
             if (prop.prop === "chest_closed") {
               prop.prop = "chest_open";
               game.chestOpened.add(prop.id);
               playSfx("chest_open");
+              burstParticles(prop.x + 8, prop.y + 8, "#f8cc44", 12, 50);
               if (prop.loot === "potion_hp") {
                 p.potions += 1;
-                game.dialog = { speaker: "寶箱", text: "獲得了 生命藥水！按 Q 可隨時飲用。" };
+                addFloater("+1 藥水", prop.x + 8, prop.y - 4, "#8cf2be");
+                game.dialog = { speaker: "寶箱", text: "獲得了 生命藥水！按 Q 或右下藥水鍵隨時回復！" };
               } else if (prop.loot === "key") {
                 p.keys += 1;
-                game.dialog = { speaker: "寶箱", text: "獲得了 黃金鑰匙！" };
+                addFloater("黃金鑰匙！", prop.x + 8, prop.y - 4, "#f8cc44");
+                game.dialog = { speaker: "寶箱", text: "獲得了 黃金鑰匙！現在踏上中央發光的符文祭壇吧！" };
+                updateQuestUI();
               } else if (prop.loot === "ruby") {
                 p.coins += 25;
-                game.dialog = { speaker: "寶箱", text: "獲得了 紅寶石！價值 25 金幣！" };
-              } else {
-                p.coins += 10;
-                game.dialog = { speaker: "寶箱", text: "獲得了 10 金幣！" };
+                addFloater("+25G", prop.x + 8, prop.y - 4, "#f8cc44");
+                game.dialog = { speaker: "寶箱", text: "獲得了 紅寶石（價值 25 金幣）！" };
               }
               return;
             }
             if (prop.prop === "sign") {
-              game.dialog = { speaker: "告示牌", text: prop.text || "北邊：古老地城" };
+              game.dialog = { speaker: "告示牌", text: "↑ 北方洞穴：古老地城（小心魔物！）" };
               playSfx("ui_select");
               return;
             }
@@ -448,54 +679,107 @@
         const p = game.player;
         if (p.potions > 0 && p.hp < p.maxHp) {
           p.potions -= 1;
-          p.hp = Math.min(p.maxHp, p.hp + 2);
+          p.hp = Math.min(p.maxHp, p.hp + 3);
           spawnVfx("heal_sparkles", p.x - 2, p.y - 2);
+          burstParticles(p.x + 6, p.y + 6, "#80f4bc", 10, 38);
+          addFloater("+HP", p.x + 6, p.y - 4, "#80f4bc");
           playSfx("potion_heal");
-          showBanner("HP RESTORED!", 1.0);
         }
+      }
+
+      function triggerDash() {
+        const p = game.player;
+        if (p.dashCooldown > 0 || p.dashTimer > 0) return;
+        const [dx, dy] = DIR_VECS[p.dir];
+        p.dashDx = dx; p.dashDy = dy;
+        p.dashTimer = 0.16;
+        p.dashCooldown = 0.65;
+        p.invuln = Math.max(p.invuln, 0.24);
+        burstParticles(p.x + 6, p.y + 10, "#e6dfd2", 6, 30);
+        playSfx("sword_swing");
       }
 
       function triggerAttack() {
         const p = game.player;
         if (p.attackCooldown > 0) return;
-        p.attackTimer = 0.2;
-        p.attackCooldown = 0.3;
+        p.comboCount = p.comboReset > 0 ? (p.comboCount % 3) + 1 : 1;
+        p.comboReset = 0.75;
+        const isCrit = p.comboCount === 3;
+
+        p.attackTimer = 0.18;
+        p.attackCooldown = isCrit ? 0.34 : 0.24;
         playSfx("sword_swing");
 
         const [dx, dy] = DIR_VECS[p.dir];
-        const hx = p.x + p.w / 2 + dx * 13;
-        const hy = p.y + p.h / 2 + dy * 13;
+        const hx = p.x + p.w / 2 + dx * 14;
+        const hy = p.y + p.h / 2 + dy * 14;
         spawnVfx("sword_slash", hx - 8, hy - 8);
 
-        // Hit enemies
+        // Breakable props (pots)
+        for (let i = game.props.length - 1; i >= 0; i--) {
+          const prop = game.props[i];
+          if (prop.prop === "pot" && Math.hypot(hx - (prop.x + 8), hy - (prop.y + 8)) < 16) {
+            game.brokenProps.add(prop.id);
+            burstParticles(prop.x + 8, prop.y + 8, "#d8a06a", 8, 45);
+            spawnVfx("hit_spark", prop.x, prop.y);
+            game.drops.push({ x: prop.x + 2, y: prop.y + 2, kind: Math.random() < 0.35 ? "heart" : "coin" });
+            playSfx("hit_enemy");
+            game.props.splice(i, 1);
+          }
+        }
+
+        // Enemies
         for (let i = game.enemies.length - 1; i >= 0; i--) {
           const e = game.enemies[i];
           const ex = e.x + e.w / 2;
           const ey = e.y + e.h / 2;
-          if (Math.hypot(hx - ex, hy - ey) < 16) {
-            e.hp -= 1;
+          const reach = e.boss ? 24 : 17;
+          if (Math.hypot(hx - ex, hy - ey) < reach) {
+            const dmg = isCrit ? 2 : 1;
+            e.hp -= dmg;
             e.hitFlash = 0.14;
-            e.knockTimer = 0.16;
-            const dLen = Math.max(1, Math.hypot(ex - (p.x + p.w / 2), ey - (p.y + p.h / 2)));
-            e.vx = ((ex - (p.x + p.w / 2)) / dLen) * 90;
-            e.vy = ((ey - (p.y + p.h / 2)) / dLen) * 90;
+            e.knockTimer = e.boss ? 0.08 : 0.16;
+            const dLen = Math.max(1, Math.hypot(ex - (p.x + 6), ey - (p.y + 6)));
+            const kb = e.boss ? 55 : 105;
+            e.vx = ((ex - (p.x + 6)) / dLen) * kb;
+            e.vy = ((ey - (p.y + 6)) / dLen) * kb;
+
+            game.hitstop = isCrit ? 0.055 : 0.032;
+            game.shake = isCrit ? 4.5 : 2.5;
             spawnVfx("hit_spark", ex - 8, ey - 8);
+            burstParticles(ex, ey, isCrit ? "#f8cc44" : "#f8f5ec", isCrit ? 10 : 6, 55);
+            addFloater(isCrit ? `CRIT -${dmg}` : `-${dmg}`, ex, e.y - 2, isCrit ? "#f8cc44" : "#fff");
+
             if (e.hp <= 0) {
               playSfx("enemy_defeat");
               spawnVfx("explosion", ex - 8, ey - 8);
-              game.drops.push({ x: e.x, y: e.y, timer: 0 });
+              burstParticles(ex, ey, e.boss ? "#80f4bc" : "#ff9c6e", e.boss ? 28 : 12, e.boss ? 85 : 55);
+              game.shake = e.boss ? 8 : 4;
               p.kills += 1;
               p.xp += e.xp;
-              if (p.xp >= p.level * 50) {
-                p.xp -= p.level * 50;
-                p.level += 1;
-                p.maxHp = Math.min(10, p.maxHp + 1);
-                p.hp = p.maxHp;
-                spawnVfx("heal_sparkles", p.x - 2, p.y - 2);
+
+              if (e.boss) {
+                game.bossDefeated = true;
+                game.enemies.splice(i, 1);
+                updateQuestUI();
                 playSfx("level_up");
-                showBanner(`LEVEL UP! LV.${p.level}`, 1.8);
+                game.mode = "victory";
+                currentBgm && currentBgm.pause();
+                return;
+              } else {
+                game.drops.push({ x: e.x, y: e.y, kind: Math.random() < 0.25 ? "heart" : "coin" });
+                if (p.xp >= p.level * 50) {
+                  p.xp -= p.level * 50;
+                  p.level += 1;
+                  p.maxHp = Math.min(10, p.maxHp + 1);
+                  p.hp = p.maxHp;
+                  spawnVfx("heal_sparkles", p.x - 2, p.y - 2);
+                  addFloater(`LV.${p.level}!`, p.x + 6, p.y - 8, "#f8cc44");
+                  playSfx("level_up");
+                  showBanner(`★ 升級！LV.${p.level}`, 1.6);
+                }
+                game.enemies.splice(i, 1);
               }
-              game.enemies.splice(i, 1);
             } else {
               playSfx("hit_enemy");
             }
@@ -505,22 +789,23 @@
 
       function update(dt) {
         game.time += dt;
+
+        // Ambient particles always drift
+        for (const a of game.ambient) {
+          a.x += a.vx * dt;
+          a.y += a.vy * dt;
+          if (a.x < 0) a.x += W; if (a.x > W) a.x -= W;
+          if (a.y < 0) a.y += H; if (a.y > H) a.y -= H;
+        }
+
+        if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 22);
         if (game.banner) {
           game.banner.timer -= dt;
           if (game.banner.timer <= 0) game.banner = null;
         }
 
-        if (game.mode === "title") {
-          if (justPressed.has("enter") || justPressed.has(" ")) {
-            startGame();
-          }
-          justPressed.clear();
-          return;
-        }
-        if (game.mode === "gameover") {
-          if (justPressed.has("enter") || justPressed.has(" ")) {
-            startGame();
-          }
+        if (game.mode === "title" || game.mode === "gameover" || game.mode === "victory") {
+          if (justPressed.has("enter") || justPressed.has(" ")) startGame();
           justPressed.clear();
           return;
         }
@@ -529,59 +814,72 @@
           return;
         }
 
-        // Dialog open
+        game.runTime += dt;
+
         if (game.dialog) {
           if (justPressed.has("e") || justPressed.has("enter") || justPressed.has(" ") || justPressed.has("escape")) {
-            game.dialog = null;
-            playSfx("ui_confirm");
+            closeOrAdvanceDialog();
           }
           justPressed.clear();
+          return;
+        }
+
+        if (game.hitstop > 0) {
+          game.hitstop -= dt;
           return;
         }
 
         const p = game.player;
         if (p.attackTimer > 0) p.attackTimer -= dt;
         if (p.attackCooldown > 0) p.attackCooldown -= dt;
+        if (p.comboReset > 0) p.comboReset -= dt;
+        if (p.dashCooldown > 0) p.dashCooldown -= dt;
         if (p.invuln > 0) p.invuln -= dt;
         if (game.portalCooldown > 0) game.portalCooldown -= dt;
 
-        // Actions
         if (justPressed.has(" ") || justPressed.has("z") || justPressed.has("j")) triggerAttack();
         if (justPressed.has("e") || justPressed.has("enter") || justPressed.has("x")) tryInteract();
         if (justPressed.has("q") || justPressed.has("h")) usePotion();
+        if (justPressed.has("shift") || justPressed.has("c")) triggerDash();
 
         // Movement
         let mx = 0, my = 0;
-        if (keys.has("arrowleft") || keys.has("a")) mx -= 1;
-        if (keys.has("arrowright") || keys.has("d")) mx += 1;
-        if (keys.has("arrowup") || keys.has("w")) my -= 1;
-        if (keys.has("arrowdown") || keys.has("s")) my += 1;
+        if (keys.has("arrowleft") || keys.has("a") || touchDirs.has("left")) mx -= 1;
+        if (keys.has("arrowright") || keys.has("d") || touchDirs.has("right")) mx += 1;
+        if (keys.has("arrowup") || keys.has("w") || touchDirs.has("up")) my -= 1;
+        if (keys.has("arrowdown") || keys.has("s") || touchDirs.has("down")) my += 1;
 
-        if (mx !== 0 || my !== 0) {
+        if (p.dashTimer > 0) {
+          p.dashTimer -= dt;
+          const sp = 185 * dt;
+          if (canMoveRect(p.x + p.dashDx * sp, p.y, p.w, p.h)) p.x += p.dashDx * sp;
+          if (canMoveRect(p.x, p.y + p.dashDy * sp, p.w, p.h)) p.y += p.dashDy * sp;
+        } else if (mx !== 0 || my !== 0) {
           if (Math.abs(mx) > Math.abs(my)) p.dir = mx < 0 ? 2 : 3;
           else p.dir = my < 0 ? 1 : 0;
 
           const len = Math.hypot(mx, my);
           const stepX = (mx / len) * p.speed * dt;
           const stepY = (my / len) * p.speed * dt;
-
           if (p.attackTimer <= 0) {
             if (canMoveRect(p.x + stepX, p.y, p.w, p.h)) p.x += stepX;
             if (canMoveRect(p.x, p.y + stepY, p.w, p.h)) p.y += stepY;
           }
-
           p.walkTimer += dt;
-          if (p.walkTimer >= 0.125) {
-            p.walkTimer = 0;
-            p.walkFrame = (p.walkFrame + 1) % 4;
-          }
+          if (p.walkTimer >= 0.12) { p.walkTimer = 0; p.walkFrame = (p.walkFrame + 1) % 4; }
           game.stepTimer += dt;
-          if (game.stepTimer >= 0.3) {
-            game.stepTimer = 0;
-            playSfx("footstep_grass");
-          }
+          if (game.stepTimer >= 0.28) { game.stepTimer = 0; playSfx("footstep_grass"); }
         } else {
           p.walkFrame = 0;
+        }
+
+        // Check Rune Altar trigger for Boss
+        if (game.mapName === "dungeon" && !game.bossSpawned && !game.bossDefeated && p.keys > 0) {
+          const ptx = Math.floor((p.x + p.w / 2) / TILE);
+          const pty = Math.floor((p.y + p.h / 2) / TILE);
+          if (game.grid[pty] && game.grid[pty][ptx] === "rune_altar") {
+            spawnBoss();
+          }
         }
 
         // Portals
@@ -598,7 +896,7 @@
           }
         }
 
-        // Enemies AI & collision
+        // Enemies
         for (const e of game.enemies) {
           if (e.hitFlash > 0) e.hitFlash -= dt;
           if (e.knockTimer > 0) {
@@ -608,11 +906,20 @@
             if (canMoveRect(nx, e.y, e.w, e.h)) e.x = nx;
             if (canMoveRect(e.x, ny, e.w, e.h)) e.y = ny;
           } else {
-            const dist = Math.hypot(p.x - e.x, p.y - e.y);
+            const dist = Math.hypot((p.x + 6) - (e.x + e.w / 2), (p.y + 6) - (e.y + e.h / 2));
+            let sp = e.speed;
+            if (e.boss) {
+              e.lungeCooldown -= dt;
+              if (e.lungeCooldown <= 0) {
+                e.lungeCooldown = 2.6;
+                sp = e.speed * 3.8;
+                burstParticles(e.x + e.w / 2, e.y + e.h / 2, "#80f4bc", 10, 48);
+              }
+            }
             let ex = 0, ey = 0;
-            if (dist < 64) {
-              ex = (p.x - e.x) / Math.max(1, dist);
-              ey = (p.y - e.y) / Math.max(1, dist);
+            if (dist < (e.boss ? 220 : 72)) {
+              ex = ((p.x + 6) - (e.x + e.w / 2)) / Math.max(1, dist);
+              ey = ((p.y + 6) - (e.y + e.h / 2)) / Math.max(1, dist);
             } else {
               e.aiTimer -= dt;
               if (e.aiTimer <= 0) {
@@ -621,21 +928,21 @@
                 e.dirX = Math.random() < 0.4 ? 0 : Math.cos(ang);
                 e.dirY = Math.random() < 0.4 ? 0 : Math.sin(ang);
               }
-              ex = e.dirX * 0.5;
-              ey = e.dirY * 0.5;
+              ex = e.dirX * 0.5; ey = e.dirY * 0.5;
             }
-            const nx = e.x + ex * e.speed * dt;
-            const ny = e.y + ey * e.speed * dt;
+            const nx = e.x + ex * sp * dt;
+            const ny = e.y + ey * sp * dt;
             if (canMoveRect(nx, e.y, e.w, e.h)) e.x = nx;
             if (canMoveRect(e.x, ny, e.w, e.h)) e.y = ny;
           }
 
-          // Contact damage
-          if (p.invuln <= 0 && Math.hypot((p.x + 6) - (e.x + 6), (p.y + 6) - (e.y + 6)) < 11) {
+          if (p.invuln <= 0 && Math.hypot((p.x + 6) - (e.x + e.w / 2), (p.y + 6) - (e.y + e.h / 2)) < (e.boss ? 16 : 11)) {
             p.hp = Math.max(0, p.hp - e.damage);
-            p.invuln = 1.0;
+            p.invuln = 1.05;
+            game.shake = 5;
             playSfx("hit_player");
             spawnVfx("hit_spark", p.x - 2, p.y - 2);
+            addFloater(`-${e.damage}`, p.x + 6, p.y - 4, "#ff7a70");
             if (p.hp <= 0) {
               game.mode = "gameover";
               currentBgm && currentBgm.pause();
@@ -643,63 +950,92 @@
           }
         }
 
-        // Coin drops
+        // Drops
         for (let i = game.drops.length - 1; i >= 0; i--) {
           const d = game.drops[i];
-          d.timer += dt;
-          if (Math.hypot((p.x + 6) - (d.x + 6), (p.y + 6) - (d.y + 6)) < 12) {
-            p.coins += 5;
-            playSfx("coin_pickup");
+          if (Math.hypot((p.x + 6) - (d.x + 6), (p.y + 6) - (d.y + 6)) < 13) {
+            if (d.kind === "heart") {
+              p.hp = Math.min(p.maxHp, p.hp + 1);
+              playSfx("potion_heal");
+              addFloater("+1 HP", d.x + 6, d.y - 2, "#ff7a70");
+            } else {
+              p.coins += 5;
+              playSfx("coin_pickup");
+              addFloater("+5G", d.x + 6, d.y - 2, "#f8cc44");
+            }
             game.drops.splice(i, 1);
           }
         }
 
-        // VFX
+        // VFX, particles, floaters
         for (let i = game.vfx.length - 1; i >= 0; i--) {
           const v = game.vfx[i];
           v.timer += dt;
-          const step = 1 / v.fps;
-          if (v.timer >= step) {
-            v.timer -= step;
+          if (v.timer >= 1 / v.fps) {
+            v.timer -= 1 / v.fps;
             v.frame += 1;
             if (v.frame >= v.frames) game.vfx.splice(i, 1);
           }
+        }
+        for (let i = game.particles.length - 1; i >= 0; i--) {
+          const pt = game.particles[i];
+          pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+          if (pt.life <= 0) game.particles.splice(i, 1);
+        }
+        for (let i = game.floaters.length - 1; i >= 0; i--) {
+          const f = game.floaters[i];
+          f.y += f.vy * dt; f.life -= dt;
+          if (f.life <= 0) game.floaters.splice(i, 1);
         }
 
         justPressed.clear();
       }
 
-      function renderTitle() {
-        ctx.fillStyle = "#141022";
-        ctx.fillRect(0, 0, W, H);
-        ctx.drawImage(imgs.bg_title, 0, 30, 320, 180);
+      function drawLight(x, y, r, color) {
+        const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+        g.addColorStop(0, color);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-        // Title panel
-        draw9Slice(imgs.ui_panel, 44, 44, 232, 60, 16);
-        ctx.fillStyle = "#f8cc44";
-        ctx.font = "bold 18px monospace";
+      function renderTitle() {
+        ctx.fillStyle = "#120d1f";
+        ctx.fillRect(0, 0, W, H);
+        ctx.drawImage(imgs.bg_title, 0, 26, 320, 180);
+
+        // Ambient twinkling stars / fireflies
+        for (const a of game.ambient) {
+          const alpha = 0.35 + 0.5 * Math.sin(game.time * 3 + a.phase);
+          ctx.fillStyle = `rgba(255,244,164,${alpha.toFixed(2)})`;
+          ctx.fillRect(Math.round(a.x), Math.round(a.y), a.size, a.size);
+        }
+
+        draw9Slice(imgs.ui_panel, 36, 40, 248, 66, 16);
         ctx.textAlign = "center";
-        ctx.fillText("ELDERVALE QUEST", W / 2, 72);
+        ctx.fillStyle = "#1c161e";
+        ctx.font = "bold 19px monospace";
+        ctx.fillText("ELDERVALE QUEST", W / 2 + 1, 70);
+        ctx.fillStyle = "#f8cc44";
+        ctx.fillText("ELDERVALE QUEST", W / 2, 69);
         ctx.fillStyle = "#f8f5ec";
         ctx.font = "10px monospace";
-        ctx.fillText("pixel-rpg-starter playable demo", W / 2, 90);
+        ctx.fillText("點一下或按 Enter 開始冒險", W / 2, 89);
 
-        // Play button
-        draw9Slice(imgs.ui_btn, 108, 152, 104, 32, 12);
+        const pulse = Math.sin(game.time * 4) * 2;
+        draw9Slice(imgs.ui_btn, 102, 152 + pulse, 116, 32, 12);
         ctx.fillStyle = "#1c161e";
         ctx.font = "bold 12px monospace";
-        ctx.fillText("START GAME", W / 2, 172);
-
-        const blink = Math.floor(game.time * 2) % 2 === 0;
-        if (blink) {
-          ctx.drawImage(imgs.ui_cursor, 88, 160);
-        }
+        ctx.fillText("START GAME", W / 2, 172 + pulse);
+        ctx.drawImage(imgs.ui_cursor, 82, 160 + pulse);
         ctx.textAlign = "left";
       }
 
       function render() {
         if (game.mode === "loading") {
-          ctx.fillStyle = "#141022";
+          ctx.fillStyle = "#120d1f";
           ctx.fillRect(0, 0, W, H);
           ctx.fillStyle = "#f8cc44";
           ctx.font = "12px monospace";
@@ -713,49 +1049,74 @@
           return;
         }
 
+        ctx.save();
+        if (game.shake > 0) {
+          ctx.translate(
+            Math.round((Math.random() - 0.5) * game.shake * 2),
+            Math.round((Math.random() - 0.5) * game.shake * 2)
+          );
+        }
+
         const tsMeta = manifest.tilesets[game.map.tileset];
         const tsImg = imgs["ts_" + game.map.tileset];
         const animTick = Math.floor(game.time * 3);
+        const lights = [];
 
-        // 1. Ground tiles
+        // 1. Tiles
         for (let ty = 0; ty < game.map.height; ty++) {
           for (let tx = 0; tx < game.map.width; tx++) {
             const tileName = game.grid[ty][tx];
-            let def = tsMeta.tiles[tileName];
+            const def = tsMeta.tiles[tileName];
             let col = def.col, row = def.row;
             if (def.anim_group && tsMeta.animations && tsMeta.animations[def.anim_group]) {
               const frames = tsMeta.animations[def.anim_group].frames;
               const f = frames[animTick % frames.length];
-              col = f[0];
-              row = f[1];
+              col = f[0]; row = f[1];
             }
             ctx.drawImage(tsImg, col * TILE, row * TILE, TILE, TILE, tx * TILE, ty * TILE, TILE, TILE);
+            if (tileName === "wall_torch") lights.push([tx * TILE + 8, ty * TILE + 6, 46, "rgba(255,178,72,0.34)"]);
+            if (tileName === "rune_altar") lights.push([tx * TILE + 8, ty * TILE + 8, 34, "rgba(182,126,252,0.34)"]);
+            if (tileName === "lava_0") lights.push([tx * TILE + 8, ty * TILE + 8, 28, "rgba(255,98,38,0.22)"]);
           }
+        }
+
+        // Cave entrance shimmering arrow hint
+        if (game.mapName === "overworld") {
+          const ay = Math.round(Math.sin(game.time * 4.5) * 2);
+          ctx.fillStyle = "#f8cc44";
+          ctx.font = "bold 10px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("▼", 10.5 * TILE, 18 + ay);
+          ctx.textAlign = "left";
         }
 
         // 2. Props
         for (const prop of game.props) {
           let pName = prop.prop;
-          if (pName === "campfire_0") pName = animTick % 2 === 0 ? "campfire_0" : "campfire_1";
+          if (pName === "campfire_0") {
+            pName = animTick % 2 === 0 ? "campfire_0" : "campfire_1";
+            lights.push([prop.x + 8, prop.y + 8, 52 + Math.sin(game.time * 9) * 4, "rgba(255,172,62,0.34)"]);
+          }
           const def = manifest.tilesets.props.tiles[pName];
-          if (def) {
-            ctx.drawImage(imgs.ts_props, def.col * TILE, def.row * TILE, TILE, TILE, prop.x, prop.y, TILE, TILE);
+          if (def) ctx.drawImage(imgs.ts_props, def.col * TILE, def.row * TILE, TILE, TILE, prop.x, prop.y, TILE, TILE);
+        }
+
+        // 3. Drops
+        const coinFrame = Math.floor(game.time * 8) % 4;
+        for (const d of game.drops) {
+          const bob = Math.sin(game.time * 5 + d.x) * 1.5;
+          if (d.kind === "heart") {
+            ctx.drawImage(imgs.ui_items, 7 * 16, 16, 16, 16, Math.round(d.x), Math.round(d.y + bob), 12, 12);
+          } else {
+            ctx.drawImage(imgs.vfx_coin_spin, coinFrame * TILE, 0, TILE, TILE, Math.round(d.x - 2), Math.round(d.y - 2 + bob), TILE, TILE);
           }
         }
 
-        // 3. Drops (spinning coins)
-        const coinFrame = Math.floor(game.time * 8) % 4;
-        for (const d of game.drops) {
-          ctx.drawImage(imgs.vfx_coin_spin, coinFrame * TILE, 0, TILE, TILE, d.x - 2, d.y - 2, TILE, TILE);
-        }
-
-        // 4. Decorations (buildings & trees)
+        // 4. Decorations
         for (const dec of game.map.spawns.decorations || []) {
           const im = imgs["spr_" + dec.sprite];
           if (im) {
-            const dx = dec.tile_x * TILE - (im.width - TILE) / 2;
-            const dy = dec.tile_y * TILE - (im.height - TILE);
-            ctx.drawImage(im, Math.round(dx), Math.round(dy));
+            ctx.drawImage(im, Math.round(dec.tile_x * TILE - (im.width - TILE) / 2), Math.round(dec.tile_y * TILE - (im.height - TILE)));
           }
         }
 
@@ -763,95 +1124,177 @@
         const npcFrame = Math.floor(game.time * 2) % 2;
         for (const npc of game.npcs) {
           ctx.drawImage(imgs["spr_" + npc.sprite], npcFrame * TILE, 0, TILE, TILE, npc.x, npc.y, TILE, TILE);
+          if (Math.hypot((game.player.x + 6) - (npc.x + 8), (game.player.y + 6) - (npc.y + 8)) < 28) {
+            ctx.fillStyle = "#f8cc44";
+            ctx.fillRect(npc.x + 5, npc.y - 7, 6, 6);
+            ctx.fillStyle = "#1c161e";
+            ctx.font = "bold 7px monospace";
+            ctx.fillText("!", npc.x + 6, npc.y - 2);
+          }
         }
 
-        // 6. Enemies
+        // 6. Enemies + HP bars
         for (const e of game.enemies) {
-          const ef = Math.floor(game.time * 7) % 4;
+          const ef = Math.floor(game.time * (e.boss ? 5 : 7)) % 4;
           if (e.hitFlash > 0) ctx.filter = "brightness(3)";
-          ctx.drawImage(imgs["spr_" + e.type], ef * TILE, 0, TILE, TILE, Math.round(e.x - 2), Math.round(e.y - 2), TILE, TILE);
+          if (e.boss) {
+            ctx.drawImage(imgs["spr_" + e.type], ef * TILE, 0, TILE, TILE, Math.round(e.x - 4), Math.round(e.y - 8), 36, 36);
+          } else {
+            ctx.drawImage(imgs["spr_" + e.type], ef * TILE, 0, TILE, TILE, Math.round(e.x - 2), Math.round(e.y - 2), TILE, TILE);
+          }
           ctx.filter = "none";
+          if (!e.boss && e.hp < e.maxHp) {
+            ctx.fillStyle = "#1c161e";
+            ctx.fillRect(Math.round(e.x - 1), Math.round(e.y - 5), 14, 3);
+            ctx.fillStyle = "#de443e";
+            ctx.fillRect(Math.round(e.x), Math.round(e.y - 4), Math.round(12 * (e.hp / e.maxHp)), 1);
+          }
         }
 
         // 7. Player
         const p = game.player;
-        const blinkSkip = p.invuln > 0 && Math.floor(game.time * 16) % 2 === 0;
+        const blinkSkip = p.invuln > 0 && p.dashTimer <= 0 && Math.floor(game.time * 16) % 2 === 0;
         if (!blinkSkip) {
+          if (p.dashTimer > 0) ctx.globalAlpha = 0.7;
           if (p.attackTimer > 0) {
-            const af = p.attackTimer > 0.1 ? 0 : 1;
+            const af = p.attackTimer > 0.09 ? 0 : 1;
             ctx.drawImage(imgs.spr_hero_attack, p.dir * TILE, af * TILE, TILE, TILE, Math.round(p.x - 2), Math.round(p.y - 2), TILE, TILE);
           } else {
             ctx.drawImage(imgs.spr_hero, p.walkFrame * TILE, p.dir * TILE, TILE, TILE, Math.round(p.x - 2), Math.round(p.y - 2), TILE, TILE);
           }
+          ctx.globalAlpha = 1.0;
         }
 
-        // 8. VFX
+        // 8. VFX & Particles
         for (const v of game.vfx) {
           ctx.drawImage(imgs["vfx_" + v.name], v.frame * TILE, 0, TILE, TILE, Math.round(v.x), Math.round(v.y), TILE, TILE);
         }
+        for (const pt of game.particles) {
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+        }
+        ctx.globalAlpha = 1.0;
 
-        // 9. HUD (compact corner badges so northern cave entrance stays visible)
-        ctx.fillStyle = "rgba(20, 16, 32, 0.76)";
-        ctx.fillRect(2, 2, p.maxHp * 13 + 6, 16);
-        ctx.fillRect(166, 2, 152, 16);
+        // 9. Atmospheric Tint & Dynamic Lights
+        ctx.fillStyle = game.mapName === "dungeon" ? "rgba(18, 12, 34, 0.28)" : "rgba(255, 198, 122, 0.05)";
+        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const [lx, ly, lr, lc] of lights) drawLight(lx, ly, lr, lc);
+        ctx.restore();
+
+        // Ambient fireflies / dungeon embers
+        for (const a of game.ambient) {
+          const alpha = 0.3 + 0.5 * Math.sin(game.time * 4 + a.phase);
+          ctx.fillStyle = game.mapName === "dungeon"
+            ? `rgba(255,156,78,${alpha.toFixed(2)})`
+            : `rgba(255,244,164,${alpha.toFixed(2)})`;
+          ctx.fillRect(Math.round(a.x), Math.round(a.y), a.size, a.size);
+        }
+
+        // Floaters
+        ctx.font = "bold 8px monospace";
+        ctx.textAlign = "center";
+        for (const f of game.floaters) {
+          ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+          ctx.fillStyle = "#1c161e";
+          ctx.fillText(f.text, Math.round(f.x + 1), Math.round(f.y + 1));
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, Math.round(f.x), Math.round(f.y));
+        }
+        ctx.globalAlpha = 1.0;
+        ctx.textAlign = "left";
+
+        ctx.restore();
+
+        // Subtle vignette
+        const vig = ctx.createRadialGradient(W / 2, H / 2, 95, W / 2, H / 2, 210);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(1, "rgba(8,4,16,0.38)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+
+        // 10. Compact corner HUD badges (keeps northern cave completely clear!)
+        ctx.fillStyle = "rgba(20, 14, 34, 0.80)";
+        ctx.fillRect(3, 3, p.maxHp * 12 + 5, 16);
         for (let i = 0; i < p.maxHp; i++) {
           const frame = i < p.hp ? 0 : 2;
-          ctx.drawImage(imgs.ui_hearts, frame * 16, 0, 16, 16, 5 + i * 13, 3, 13, 13);
+          ctx.drawImage(imgs.ui_hearts, frame * 16, 0, 16, 16, 5 + i * 12, 5, 12, 12);
         }
-        // Coins & Potions & Level
-        ctx.drawImage(imgs.ui_items, 5 * 16, 0, 16, 16, 170, 3, 13, 13);
+
+        ctx.fillStyle = "rgba(20, 14, 34, 0.80)";
+        ctx.fillRect(184, 3, 133, 16);
+        ctx.drawImage(imgs.ui_items, 5 * 16, 0, 16, 16, 187, 5, 12, 12);
         ctx.fillStyle = "#f8cc44";
-        ctx.font = "bold 10px monospace";
-        ctx.fillText(String(p.coins), 185, 13);
-
-        ctx.drawImage(imgs.ui_items, 3 * 16, 0, 16, 16, 214, 3, 13, 13);
+        ctx.font = "bold 9px monospace";
+        ctx.fillText(String(p.coins), 201, 14);
+        ctx.drawImage(imgs.ui_items, 3 * 16, 0, 16, 16, 224, 5, 12, 12);
         ctx.fillStyle = "#f8f5ec";
-        ctx.fillText(`x${p.potions}`, 229, 13);
-
-        ctx.fillStyle = "#98def4";
-        ctx.fillText(`LV.${p.level}`, 266, 13);
-
-        // 10. Dialog Box (9-slice)
-        if (game.dialog) {
-          draw9Slice(imgs.ui_panel, 10, 170, 300, 62, 16);
-          ctx.fillStyle = "#f8cc44";
-          ctx.font = "bold 10px monospace";
-          ctx.fillText(game.dialog.speaker, 24, 188);
-          ctx.fillStyle = "#f8f5ec";
-          ctx.font = "10px monospace";
-          ctx.fillText(game.dialog.text.slice(0, 34), 24, 205);
-          if (game.dialog.text.length > 34) {
-            ctx.fillText(game.dialog.text.slice(34, 68), 24, 219);
-          }
-          if (Math.floor(game.time * 3) % 2 === 0) {
-            ctx.drawImage(imgs.ui_cursor, 288, 208, 12, 12);
-          }
+        ctx.fillText(`x${p.potions}`, 237, 14);
+        if (p.keys > 0) {
+          ctx.drawImage(imgs.ui_items, 6 * 16, 0, 16, 16, 256, 5, 12, 12);
         }
+        ctx.fillStyle = "#98def4";
+        ctx.fillText(`LV${p.level}`, 276, 14);
 
-        // 11. Area banner
-        if (game.banner) {
-          draw9Slice(imgs.ui_panel, 82, 26, 156, 28, 12);
+        // Boss HP bar
+        const boss = game.enemies.find((e) => e.boss);
+        if (boss && !game.dialog) {
+          ctx.fillStyle = "rgba(20, 14, 34, 0.88)";
+          ctx.fillRect(46, 212, 228, 20);
+          ctx.strokeStyle = "#f8cc44";
+          ctx.strokeRect(46, 212, 228, 20);
           ctx.fillStyle = "#f8cc44";
-          ctx.font = "bold 10px monospace";
+          ctx.font = "bold 8px monospace";
           ctx.textAlign = "center";
-          ctx.fillText(game.banner.text, W / 2, 44);
+          ctx.fillText(boss.name, W / 2, 221);
+          ctx.fillStyle = "#3a1e2e";
+          ctx.fillRect(54, 224, 212, 5);
+          ctx.fillStyle = "#de443e";
+          ctx.fillRect(54, 224, Math.max(0, Math.round(212 * (boss.hp / boss.maxHp))), 5);
           ctx.textAlign = "left";
         }
 
-        // 12. Game Over overlay
-        if (game.mode === "gameover") {
-          ctx.fillStyle = "rgba(10, 6, 16, 0.72)";
-          ctx.fillRect(0, 0, W, H);
-          draw9Slice(imgs.ui_panel, 68, 70, 184, 96, 16);
-          ctx.fillStyle = "#de443e";
-          ctx.font = "bold 16px monospace";
-          ctx.textAlign = "center";
-          ctx.fillText("GAME OVER", W / 2, 102);
+        // Dialog box
+        if (game.dialog) {
+          draw9Slice(imgs.ui_panel, 8, 166, 304, 66, 16);
+          ctx.fillStyle = "#f8cc44";
+          ctx.font = "bold 10px monospace";
+          ctx.fillText(game.dialog.speaker, 22, 184);
           ctx.fillStyle = "#f8f5ec";
           ctx.font = "10px monospace";
-          ctx.fillText(`COINS: ${p.coins}   KILLS: ${p.kills}`, W / 2, 124);
+          const txt = game.dialog.text;
+          ctx.fillText(txt.slice(0, 22), 22, 202);
+          if (txt.length > 22) ctx.fillText(txt.slice(22, 46), 22, 216);
+          if (Math.floor(game.time * 3) % 2 === 0) ctx.drawImage(imgs.ui_cursor, 290, 208, 12, 12);
+        }
+
+        // Area banner
+        if (game.banner && !game.dialog) {
+          draw9Slice(imgs.ui_panel, 68, 26, 184, 26, 10);
           ctx.fillStyle = "#f8cc44";
-          ctx.fillText("PRESS ENTER / CLICK TO RETRY", W / 2, 146);
+          ctx.font = "bold 9px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(game.banner.text, W / 2, 42);
+          ctx.textAlign = "left";
+        }
+
+        // Game Over / Victory
+        if (game.mode === "gameover" || game.mode === "victory") {
+          ctx.fillStyle = "rgba(10, 6, 18, 0.76)";
+          ctx.fillRect(0, 0, W, H);
+          draw9Slice(imgs.ui_panel, 52, 60, 216, 114, 16);
+          ctx.textAlign = "center";
+          ctx.fillStyle = game.mode === "victory" ? "#f8cc44" : "#de443e";
+          ctx.font = "bold 16px monospace";
+          ctx.fillText(game.mode === "victory" ? "VICTORY!" : "GAME OVER", W / 2, 92);
+          ctx.fillStyle = "#f8f5ec";
+          ctx.font = "10px monospace";
+          ctx.fillText(`時間 ${game.runTime.toFixed(1)}s  ｜  LV.${p.level}`, W / 2, 114);
+          ctx.fillText(`金幣 ${p.coins}  ｜  擊殺 ${p.kills}`, W / 2, 130);
+          ctx.fillStyle = "#98def4";
+          ctx.fillText("點擊畫面或按 Enter 再玩一次", W / 2, 154);
           ctx.textAlign = "left";
         }
       }
@@ -899,22 +1342,16 @@
             ["ui_btn", manifest.ui.button_normal.path],
             ["ui_cursor", manifest.ui.cursor.path],
           ];
-          await Promise.all(imgEntries.map(async ([k, p]) => {
-            imgs[k] = await loadImage(p);
-          }));
+          await Promise.all(imgEntries.map(async ([k, p]) => { imgs[k] = await loadImage(p); }));
+          for (const [k, v] of Object.entries(manifest.audio.sfx)) audioCache["sfx_" + k] = makeAudio(v.path, false);
+          for (const [k, v] of Object.entries(manifest.audio.bgm)) audioCache["bgm_" + k] = makeAudio(v.path, true);
 
-          for (const [k, v] of Object.entries(manifest.audio.sfx)) {
-            audioCache["sfx_" + k] = makeAudio(v.path, false);
-          }
-          for (const [k, v] of Object.entries(manifest.audio.bgm)) {
-            audioCache["bgm_" + k] = makeAudio(v.path, true);
-          }
-
+          seedAmbient(false);
           game.mode = "title";
-          statusEl.textContent = "準備完成 — 點擊畫面開始";
+          updateQuestUI();
         } catch (err) {
           console.error(err);
-          statusEl.textContent = "載入失敗: " + err.message;
+          questEl.textContent = "載入失敗: " + err.message;
         }
       }
 

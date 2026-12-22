@@ -194,14 +194,24 @@ def build_overworld_tileset():
     speckle(5, 0, [(8, 2), (2, 12), (13, 4)], PAL["b1"])
     speckle(5, 0, [(6, 9), (9, 13)], PAL["b3"])
 
-    # (6,0) cobblestone village road
-    fill_tile(6, 0, PAL["D"])
-    stones = [(1, 1, 6, 4), (8, 1, 7, 4), (1, 6, 4, 4), (6, 6, 6, 4), (13, 6, 2, 4),
-              (1, 11, 7, 4), (9, 11, 6, 4)]
+    # (6,0) cobblestone village road (warm paved flagstones, subtle mortar)
+    fill_tile(6, 0, PAL["b2"])
+    stones = [
+        (1, 1, 6, 4), (8, 1, 7, 4),
+        (0, 6, 4, 4), (5, 6, 6, 4), (12, 6, 4, 4),
+        (1, 11, 7, 4), (9, 11, 6, 4),
+    ]
     for sx, sy, sw, sh in stones:
         for y in range(sy, sy + sh):
             for x in range(sx, sx + sw):
-                px[6 * 16 + x, y] = PAL["L"] if y == sy or x == sx else PAL["G"]
+                if (x == sx and y == sy) or (x == sx + sw - 1 and y == sy + sh - 1):
+                    continue
+                if y == sy:
+                    px[6 * 16 + x, y] = PAL["W"]
+                elif y == sy + sh - 1:
+                    px[6 * 16 + x, y] = PAL["G"]
+                else:
+                    px[6 * 16 + x, y] = PAL["L"]
 
     # (7,0) sand / beach
     fill_tile(7, 0, PAL["y1"])
